@@ -3,6 +3,7 @@
 // lead-form.ts talks to it through DOM events (see setSelectValue there):
 //  - "hb:set" on the wrapper sets the value (data-pending holds it until hydrated)
 //  - a bubbling "change" on the hidden input reports a choice made by the user
+// Enter on the closed button opens the list (Headless UI would submit the form).
 import { useEffect, useRef, useState } from 'react';
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from '@headlessui/react';
 import '../styles/select.css';
@@ -46,6 +47,22 @@ export default function Select({ id, name, options, defaultValue = '', placehold
     if (describedBy) btn.setAttribute('aria-describedby', describedBy);
   }, [id, labelledBy, describedBy]);
 
+  // Headless UI submits the surrounding form on Enter. Inside a two-step form
+  // that skips ahead without a choice, so Enter opens the list instead, the
+  // same as Space. This listener runs in the capture phase, before React's.
+  useEffect(() => {
+    const el = root.current!;
+    const onKey = (e: KeyboardEvent) => {
+      const btn = e.target as HTMLElement;
+      if (e.key !== 'Enter' || !btn.matches('[data-select-button]') || btn.hasAttribute('data-open')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      btn.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
+    };
+    el.addEventListener('keydown', onKey, true);
+    return () => el.removeEventListener('keydown', onKey, true);
+  }, []);
+
   useEffect(() => {
     if (!byUser.current) return;
     byUser.current = false;
@@ -66,7 +83,7 @@ export default function Select({ id, name, options, defaultValue = '', placehold
           <span className={current ? 'hb-select__value' : 'hb-select__value is-placeholder'}>{current?.label ?? placeholder}</span>
           <svg className="hb-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </ListboxButton>
-        <ListboxOptions anchor={{ to: 'bottom start', gap: 6 }} modal={false} transition className="hb-select__options">
+        <ListboxOptions anchor={{ to: 'bottom start', gap: 6 }} modal={false} transition className="hb-select__options" data-lenis-prevent="">
           {options.map((o) => (
             <ListboxOption key={o.value} value={o.value} className="hb-select__option">
               <span>{o.label}</span>
