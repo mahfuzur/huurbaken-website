@@ -18,6 +18,9 @@
   --field: #918675; /* form-control borders: 3.5:1 on paper (WCAG 1.4.11) */
   --field-hover: #6f6657;
   --focus: var(--petrol); /* focus ring; amber on dark surfaces */
+  /* Focus ring for form fields that draw it with box-shadow instead of an
+     outline: the same 3px, full-strength colour as :focus-visible below. */
+  --focus-ring: 0 0 0 3px var(--focus);
   --error: #a83224;
   --success: #2f7a4a;
 
