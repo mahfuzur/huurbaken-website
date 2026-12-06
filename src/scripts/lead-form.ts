@@ -50,13 +50,25 @@ export function parsePostcode(raw: string): { country: 'DE' | 'NL'; postcode: st
   return null;
 }
 
-/** Whole euros from "1250", "1.250", "1,250", "1 250" or "1250,50"; null if it is not an amount. */
-export function parseRent(raw: string): number | null {
-  const v = raw.replace(/\s/g, '').replace(/^€/, '');
-  if (/^\d{1,9}([.,]\d{1,2})?$/.test(v)) return Math.round(Number(v.replace(',', '.')));
-  if (/^\d{1,3}([.,]\d{3})+$/.test(v)) return Number(v.replace(/[.,]/g, ''));
-  return null;
+/**
+ * Euros as the page language writes them: English "1,250", "1,250.50" or
+ * "1250"; Dutch "1.250", "1.250,50" or "1250". Spaces and a euro sign are
+ * ignored. Returns null if it is not an amount in that notation, so "1.250"
+ * on the English page is rejected rather than read as €1.25.
+ */
+export function parseRent(raw: string, lang: string): number | null {
+  const [group, decimal] = lang === 'nl' ? ['.', ','] : [',', '.'];
+  const v = raw.replace(/[\s\u00a0\u202f]/g, '').replace(/^€|€$/g, '');
+  const g = `\\${group}`;
+  const d = `\\${decimal}`;
+  const amount = new RegExp(`^(\\d{1,9}|\\d{1,3}(${g}\\d{3}){1,2})(${d}\\d{1,2})?$`);
+  if (!amount.test(v)) return null;
+  return Number(v.split(group).join('').replace(decimal, '.'));
 }
+
+/** "€ 1,250 / month", "€ 1.250,50 / maand": cents only when there are any. */
+const formatRent = (n: number, locale: string, perMonth: string) =>
+  `€ ${new Intl.NumberFormat(locale, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} / ${perMonth}`;
 
 const contactPref = (form: HTMLFormElement) => (radio(form, 'contactPref') === 'email' ? 'email' : 'phone');
 
@@ -67,7 +79,7 @@ const rules: Record<string, Validator> = {
     const n = Number(val(f, 'units'));
     return val(f, 'units') && Number.isInteger(n) && n >= 1 && n <= 999 ? '' : m.units;
   },
-  rent: (f, m) => (!val(f, 'rent') || parseRent(val(f, 'rent')) !== null ? '' : m.rent),
+  rent: (f, m) => (!val(f, 'rent') || parseRent(val(f, 'rent'), f.dataset.lang ?? 'en') !== null ? '' : m.rent),
   name: (f, m) => (val(f, 'name').length >= 2 ? '' : m.name),
   email: (f, m) => {
     const v = val(f, 'email');
@@ -113,7 +125,7 @@ function timeoutSignal(ms: number): AbortSignal {
 /** The lead as label → value pairs, in the order a person reads them. */
 function describeLead(form: HTMLFormElement, ref: string, lang: string, d: MailDict, numberLocale: string): [string, string][] {
   const pc = parsePostcode(val(form, 'postcode'));
-  const rent = parseRent(val(form, 'rent'));
+  const rent = parseRent(val(form, 'rent'), lang);
   const pref = contactPref(form);
   const L = d.labels;
   const rows: [string, string][] = [
@@ -121,7 +133,7 @@ function describeLead(form: HTMLFormElement, ref: string, lang: string, d: MailD
     [L.type, d.types[radio(form, 'type')] ?? radio(form, 'type')],
     [L.postcode, pc ? `${pc.postcode} (${d.countries[pc.country]})` : val(form, 'postcode')],
     [L.units, val(form, 'units')],
-    [L.rent, rent !== null && val(form, 'rent') ? `€ ${new Intl.NumberFormat(numberLocale).format(rent)} / ${d.perMonth}` : d.notGiven],
+    [L.rent, rent !== null && val(form, 'rent') ? formatRent(rent, numberLocale, d.perMonth) : d.notGiven],
     [L.timing, d.timings[val(form, 'timing')] ?? d.notGiven],
     [L.name, val(form, 'name')],
     [L.contactPref, d.contactPrefs[pref]],
