@@ -106,6 +106,7 @@ const nl: Dict = {
       mailHint: 'Dit opent uw e-mailprogramma, met uw gegevens al ingevuld.',
       mailLink: 'Stuur mijn aanvraag per e-mail',
     },
+    noscript: 'Dit formulier werkt alleen met JavaScript, en dat staat in uw browser uit. Bel ons in plaats daarvan op {phone} of mail naar {email}.',
     demoNote: 'Demomodus: er is geen formuliersleutel ingesteld, dus er wordt niets verstuurd of opgeslagen. Na verzenden ziet u de bedankpagina.',
     secure: 'Wij gebruiken uw gegevens alleen om contact met u op te nemen over uw pand. Wij verkopen ze nooit.',
     mail: {

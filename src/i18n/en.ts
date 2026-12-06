@@ -105,6 +105,7 @@ const en = {
       mailHint: 'This opens your email app with your details already filled in.',
       mailLink: 'Send my request by email',
     },
+    noscript: 'This form needs JavaScript, which is turned off in your browser. Please call us on {phone} or email {email} instead.',
     demoNote: 'Demo mode: no form key is configured, so nothing is sent or stored. Submitting opens the thank-you page.',
     secure: 'We use your details only to contact you about your property. We never sell them.',
     mail: {
