@@ -108,6 +108,20 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Dutch compounds ("Appartementencomplexen") are longer than most columns.
+   Hyphenate by the page language (<html lang>) instead of breaking words at
+   an arbitrary letter, and only words long enough to need it: headings in
+   both languages, running text in Dutch only (English rarely needs it). */
+h1,
+h2,
+h3,
+h4,
+:lang(nl) :is(p, li, dd) {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+}
+
 img {
   display: block;
   max-width: 100%;
