@@ -1,9 +1,8 @@
 // Branded select built on the Headless UI Listbox. It renders on the server
 // with a hidden input, so the form posts the value even before hydration.
-// lead-form.ts talks to it through DOM events (see setSelectValue there):
-//  - "hb:set" on the wrapper sets the value (data-pending holds it until hydrated)
-//  - a bubbling "change" on the hidden input reports a choice made by the user
-// Enter on the closed button opens the list (Headless UI would submit the form).
+// A choice made by the user fires a bubbling "change" on the hidden input,
+// like a native select. Enter on the closed button opens the list (Headless
+// UI would submit the form).
 import { useEffect, useRef, useState } from 'react';
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from '@headlessui/react';
 import '../styles/select.css';
@@ -25,18 +24,6 @@ export default function Select({ id, name, options, defaultValue = '', placehold
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const byUser = useRef(false);
-
-  useEffect(() => {
-    const el = root.current!;
-    const apply = () => {
-      const v = el.dataset.pending;
-      delete el.dataset.pending;
-      if (v !== undefined && options.some((o) => o.value === v)) setValue(v);
-    };
-    apply();
-    el.addEventListener('hb:set', apply);
-    return () => el.removeEventListener('hb:set', apply);
-  }, [options]);
 
   // Headless UI manages aria-labelledby/-describedby itself and drops ours,
   // so set them on the button directly: name = label + current value,
