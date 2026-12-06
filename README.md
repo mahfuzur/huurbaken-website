@@ -52,6 +52,18 @@ Bilingual (Dutch / English) website for **Huurbaken**, a fictional German compan
 
 ---
 
+## How I built it
+
+1. **Understand the brief.** I read the requirements closely and researched the market: how rented property is sold in Germany and the Netherlands, and what an owner with sitting tenants worries about.
+2. **Plan, then build with agents.** I wrote a plan and built the site with Claude Code, in small steps I could review.
+3. **Check the design myself.** I went through every page in the browser on my own screen. I found layout bugs, such as misaligned form fields at 1512 px, and AI-slop patterns: invented ratings, a stats band, and canal photos for a Düsseldorf company. I had them replaced, for example with one worked example of a real offer calculation.
+4. **Accessibility and lead delivery.** I audited the site against WCAG 2.2 AA and fixed what failed. I connected the form to Web3Forms so every request arrives by email, and tested delivery with real submissions.
+5. **Review with fresh eyes, then improve.** When the site was done, a new agent with no context reviewed it against the brief as a strict Marstark reviewer. I turned its findings into a plan and ran the fixes as parallel pull requests (#1–#6). Then I checked the result by hand, ran the review again and published.
+
+Decisions I made along the way: Headless UI for the dropdowns, Motion and Lenis for movement (both off with reduced motion), a five-field form, and a worked example instead of testimonials.
+
+---
+
 ## Tech stack and decisions
 
 | Choice | Why |
