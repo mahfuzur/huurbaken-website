@@ -416,7 +416,7 @@ const nl: Dict = {
     next: [
       'Binnen één werkdag nemen wij contact met u op, bespreken wij het pand en vragen wij de documenten op die wij nodig hebben, zoals de huidige huurcontracten.',
       'Binnen 5 werkdagen na ontvangst van de documenten krijgt u een vast, schriftelijk bod. Er zijn geen openbare bezichtigingen, hooguit één bezoek van een taxateur, op afspraak.',
-      'Neemt u het bod aan, dan duurt de verkoop doorgaans 4 tot 8 weken tot de betaling. Wij betalen de notariskosten en de overdrachtsbelasting, en u betaalt geen provisie of kosten.',
+      'Van het eerste gesprek tot de betaling duurt de verkoop doorgaans 4 tot 8 weken. Wij betalen de notariskosten en de overdrachtsbelasting, en u betaalt geen provisie of kosten.',
     ],
     back: 'Terug naar de homepage',
     faq: 'Lees intussen de veelgestelde vragen',

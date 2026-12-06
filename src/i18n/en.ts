@@ -415,7 +415,7 @@ const en = {
     next: [
       'Within one working day we contact you, go through the property with you and ask for the documents we need, such as the current leases.',
       'Within 5 working days of receiving the documents, you get a firm written offer. There are no public viewings, only one surveyor visit at most, by appointment.',
-      'If you accept, the sale typically takes 4 to 8 weeks through to payment. We pay the notary costs and the property transfer tax, and you pay no commission or fees.',
+      'From our first call to payment, the sale typically takes 4 to 8 weeks. We pay the notary costs and the property transfer tax, and you pay no commission or fees.',
     ],
     back: 'Back to the homepage',
     faq: 'Read the FAQ in the meantime',
