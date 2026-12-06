@@ -1,6 +1,6 @@
 // Generates the Huurbaken brand kit into /brand: logo SVGs (wordmark outlined
 // to paths, so the files render identically without the font installed),
-// favicon.svg, favicon.ico, PNG app icons and the social preview image.
+// favicon.svg, favicon.ico, PNG app icons and the social share card.
 // The site serves copies made at build time by scripts/copy-brand.mjs.
 // Run: npm run brand
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -19,6 +19,8 @@ const loadFont = (file) => {
   return opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 };
 const fraunces600 = loadFont('fraunces-latin-600-normal.woff');
+const fraunces400i = loadFont('fraunces-latin-400-italic.woff');
+const fraunces400 = loadFont('fraunces-latin-400-normal.woff');
 
 // opentype.js 2's own toPathData() occasionally prints "NaN" when rounding
 // (seen with x offsets), so serialise the commands ourselves.
@@ -98,11 +100,28 @@ const ico = (pngs) => {
   return Buffer.concat([header, ...pngs.map((p) => p.buf)]);
 };
 
-// Social preview: logo on sand.
-const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="${colors.sand}"/>
-  <rect y="590" width="1200" height="40" fill="${colors.petrol}"/>
-  <g transform="translate(${(1200 - LOGO_W * 2.4) / 2} 230) scale(2.4)">${logoBody()}</g>
+// ── Social share card (1200 × 630): logo, the promise in both languages, and
+//    the mark drawn large and quiet on the right with its light glowing.
+const OG_W = 1200;
+const OG_H = 630;
+const PAD = 88;
+const text = (font, str, x, y, size, fill, extra = '') =>
+  `<path d="${pathData(font, str, x, y, size)}" fill="${fill}"${extra}/>`;
+const ogBeacon = (() => {
+  const s = 6.4;
+  const { cx, cy } = mark.light;
+  const glow = `<radialGradient id="glow"><stop offset="0" stop-color="${colors.amber}" stop-opacity="0.45"/><stop offset="1" stop-color="${colors.amber}" stop-opacity="0"/></radialGradient>`;
+  return `<defs>${glow}</defs><g transform="translate(${OG_W - 51 * s} 118) scale(${s})"><circle cx="${cx}" cy="${cy}" r="20" fill="url(#glow)"/>${markBody({ tile: null, line: colors.petrol })}</g>`;
+})();
+const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}" viewBox="0 0 ${OG_W} ${OG_H}">
+  <rect width="${OG_W}" height="${OG_H}" fill="${colors.ink}"/>
+  ${ogBeacon}
+  <g transform="translate(${PAD} 76) scale(0.8)">${logoBody({ word: colors.paper })}</g>
+  ${text(fraunces600, 'Verkoop uw verhuurde woning.', PAD, 318, 54, colors.paper)}
+  ${text(fraunces600, 'Uw huurders blijven.', PAD, 386, 54, colors.amber)}
+  ${text(fraunces400i, 'Sell your rented property. Your tenants stay.', PAD, 450, 30, colors.sand, ' fill-opacity="0.82"')}
+  <rect x="${PAD}" y="520" width="${OG_W - PAD * 2}" height="1" fill="${colors.paper}" fill-opacity="0.16"/>
+  ${text(fraunces400, 'Düsseldorf  ·  Deutschland & Nederland', PAD, 566, 24, colors.paper, ' fill-opacity="0.7"')}
 </svg>`;
 
 // ── Write
