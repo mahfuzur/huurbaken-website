@@ -2,7 +2,6 @@
 import Icon from '../components/Icon.astro';
 import Picture from '../components/Picture.astro';
 import QuickForm from '../components/QuickForm.astro';
-import FaqList from '../components/FaqList.astro';
 import LeadForm from '../components/LeadForm.astro';
 import { t, fmt, href, type Lang } from '../i18n';
 
@@ -76,7 +75,7 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
           </thead>
           <tbody>
             {ex.costs.map((c) => (
-              <tr><th scope="row">{c.label}</th><td>{c.value}</td></tr>
+              <tr><th scope="row">{c.label}<span class="receipt__detail">{c.detail}</span></th><td>{c.value}</td></tr>
             ))}
           </tbody>
           <tfoot>
@@ -155,17 +154,6 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
         ))}
       </dl>
     </div>
-  </div>
-</section>
-
-<!-- FAQ preview -->
-<section class="section section--sand">
-  <div class="container faq-preview">
-    <div data-reveal>
-      <h2>{h.faqTitle}</h2>
-      <a class="link-arrow" href={href(lang, 'faq')}>{h.faqLink}<Icon name="arrow" /></a>
-    </div>
-    <FaqList items={d.faq.items.slice(0, 3)} openFirst={false} />
   </div>
 </section>
 
@@ -349,6 +337,7 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
   }
   .receipt__table--costs tbody td {
     color: var(--petrol);
+    font-size: 1.1rem;
   }
   .receipt__payout th,
   .receipt__payout td {
@@ -531,14 +520,6 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
     color: rgb(255 253 248 / 0.78);
   }
 
-  /* FAQ preview */
-  .faq-preview {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: start;
-  }
-
   /* Offer */
   .offer {
     background:
@@ -578,7 +559,6 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
     .hero__grid,
     .compare,
     .buy__grid,
-    .faq-preview,
     .offer__grid {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -603,7 +583,7 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
   }
   @media (max-width: 640px) {
     .section {
-      padding-block: 3.25rem;
+      padding-block: 3rem;
     }
     .hero__media :global(.hero__img) {
       aspect-ratio: 5 / 2;
@@ -657,11 +637,9 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
     .receipt__total td {
       padding-top: 1rem;
     }
-    .receipt__table--costs tbody th,
     .receipt__table tfoot .receipt__payout th {
       padding: 0.8rem 0 0;
     }
-    .receipt__table--costs td,
     .receipt__payout td {
       position: static;
       text-align: left;
@@ -700,7 +678,6 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
     .receipt__table tbody td {
       font-size: 0.95rem;
     }
-    .receipt__table--costs tbody th,
     .receipt__table tfoot .receipt__payout th {
       padding-right: 0;
     }
