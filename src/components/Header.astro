@@ -3,8 +3,13 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { t, href, langs, type Lang, type RouteKey } from '../i18n';
 
-interface Props { lang: Lang; route: RouteKey }
-const { lang, route } = Astro.props;
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  /** On the bilingual 404 there is no twin page: show only the logo and links to both homepages. */
+  notFound?: boolean;
+}
+const { lang, route, notFound = false } = Astro.props;
 const d = t(lang);
 const nav: { key: RouteKey; label: string }[] = [
   { key: 'how', label: d.nav.how },
@@ -20,36 +25,43 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
       <Logo />
     </a>
 
-    <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
-      <ul class="site-nav__list">
-        {nav.map((item) => (
-          <li>
-            <a href={href(lang, item.key)} aria-current={route === item.key ? 'page' : undefined}>{item.label}</a>
-          </li>
-        ))}
-      </ul>
-      <a class="btn site-nav__cta-mobile" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
-    </nav>
+    {!notFound && (
+      <nav class="site-nav" id="site-nav" aria-label={d.a11y.mainNav} data-nav>
+        <ul class="site-nav__list">
+          {nav.map((item) => (
+            <li>
+              <a href={href(lang, item.key)} aria-current={route === item.key ? 'page' : undefined}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+        <a class="btn site-nav__cta-mobile" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
+      </nav>
+    )}
 
     <div class="site-header__actions">
       <div class="lang-switch" role="group" aria-label={d.a11y.language}>
         {langs.map((l) => (
-          l === lang ? (
+          l === lang && !notFound ? (
             <span class="lang-switch__item is-active" aria-current="true" title={names[l]}>{l.toUpperCase()}</span>
           ) : (
-            <a class="lang-switch__item" href={href(l, route)} hreflang={l} lang={l} title={names[l]} data-lang-link={l}>
+            <a class="lang-switch__item" href={href(l, notFound ? 'home' : route)} hreflang={l} lang={l} title={names[l]}
+              data-lang-link={l} data-keep-query={notFound ? undefined : ''}>
               <span class="visually-hidden">{names[l]}: </span>{l.toUpperCase()}
             </a>
           )
         ))}
       </div>
-      <a class="btn site-header__cta" href={href(lang, 'sell')}>{d.nav.cta}</a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle
-        data-label-open={d.a11y.menu} data-label-close={d.a11y.close}>
-        <span class="menu-toggle__open"><Icon name="menu" /></span>
-        <span class="menu-toggle__close"><Icon name="close" /></span>
-        <span class="visually-hidden" data-menu-label>{d.a11y.menu}</span>
-      </button>
+      {!notFound && (
+        <>
+          <a class="btn site-header__cta" href={href(lang, 'sell')}>{d.nav.cta}</a>
+          <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle
+            data-label-open={d.a11y.menu} data-label-close={d.a11y.close}>
+            <span class="menu-toggle__open"><Icon name="menu" /></span>
+            <span class="menu-toggle__close"><Icon name="close" /></span>
+            <span class="visually-hidden" data-menu-label>{d.a11y.menu}</span>
+          </button>
+        </>
+      )}
     </div>
   </div>
 </header>
@@ -57,24 +69,77 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
 <script>
   const header = document.querySelector<HTMLElement>('[data-header]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
   const label = document.querySelector<HTMLElement>('[data-menu-label]');
-  const setOpen = (open: boolean) => {
-    if (!header || !toggle) return;
+  const desktop = matchMedia('(min-width: 1121px)');
+
+  // Mobile menu. While it is open the page behind it is inert, Tab cycles
+  // through the menu (links, CTA, language switch, close button), the page
+  // does not scroll, and Escape or the close button hands focus back to the
+  // toggle.
+  const isOpen = () => header?.classList.contains('is-open') ?? false;
+  const behind = () => [...document.body.children].filter((el) => el !== header && el.tagName !== 'SCRIPT') as HTMLElement[];
+  const cycle = () =>
+    [...(header?.querySelectorAll<HTMLElement>('.site-nav a, .lang-switch a, [data-menu-toggle]') ?? [])].filter(
+      (el) => el.getClientRects().length > 0,
+    );
+
+  const setOpen = (open: boolean, { restoreFocus = false } = {}) => {
+    if (!header || !toggle || open === isOpen()) return;
     header.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     if (label) label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+    behind().forEach((el) => (el.inert = open));
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) window.lenis?.stop();
+    else window.lenis?.start();
+    if (open) nav?.querySelector<HTMLElement>('a')?.focus();
+    else if (restoreFocus) toggle.focus();
   };
-  toggle?.addEventListener('click', () => setOpen(!header?.classList.contains('is-open')));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-  matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  toggle?.addEventListener('click', () => setOpen(!isOpen(), { restoreFocus: true }));
+  nav?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') {
+      setOpen(false, { restoreFocus: true });
+    } else if (e.key === 'Tab') {
+      const items = cycle();
+      if (!items.length) return;
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i + 1) % items.length;
+      items[next].focus();
+    }
+  });
+  desktop.addEventListener('change', (e) => e.matches && setOpen(false));
+
   const onScroll = () => header?.classList.toggle('is-scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  // Remember an explicit language choice so the root URL respects it next time.
-  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) =>
-    a.addEventListener('click', () => { try { localStorage.setItem('hb-lang', a.dataset.langLink ?? ''); } catch {} }),
-  );
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) => {
+    // Carry the query string and hash to the twin page (?ref= on the thank-you
+    // page, ?type=&postcode= on the sell page). Without JS the plain link works.
+    const base = a.href;
+    const carry = () => {
+      if (a.dataset.keepQuery === undefined) return;
+      const url = new URL(base);
+      url.search = location.search;
+      url.hash = location.hash;
+      a.href = url.href;
+    };
+    carry();
+    a.addEventListener('pointerdown', carry);
+    a.addEventListener('focus', carry);
+    // Remember an explicit language choice so the root URL respects it next time.
+    a.addEventListener('click', () => {
+      carry();
+      try { localStorage.setItem('hb-lang', a.dataset.langLink ?? ''); } catch {}
+    });
+  });
 </script>
 
 <style>
@@ -120,6 +185,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     font-weight: 600;
     font-size: 0.975rem;
     text-decoration: none;
+    white-space: nowrap;
   }
   .site-nav__list a:hover {
     background: var(--sand);
@@ -135,6 +201,10 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     display: flex;
     align-items: center;
     gap: 0.75rem;
+  }
+  /* 404: no nav, so the actions take the free space themselves */
+  .site-header__logo + .site-header__actions {
+    margin-left: auto;
   }
   .lang-switch {
     display: inline-flex;
@@ -166,6 +236,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     min-height: 44px;
     padding: 0.6rem 1.2rem;
     font-size: 0.95rem;
+    white-space: nowrap;
   }
   .menu-toggle {
     display: none;
@@ -191,7 +262,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     line-height: 0;
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1120px) {
     /* backdrop-filter would make the fixed menu panel position against the header */
     .site-header.is-open {
       backdrop-filter: none;
@@ -224,12 +295,15 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
       visibility: hidden;
       opacity: 0;
       transform: translateY(-8px);
-      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+      /* visibility flips at the end of the fade-out, but is not transitioned
+         on open, so the first link can take focus at once */
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
     }
     .is-open .site-nav {
       visibility: visible;
       opacity: 1;
       transform: none;
+      transition-property: opacity, transform;
     }
     .site-nav__list {
       flex-direction: column;
@@ -241,6 +315,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
       border-bottom: 1px solid var(--line);
       font-family: var(--font-display);
       font-size: 1.5rem;
+      white-space: normal;
     }
     .site-nav__list a:hover,
     .site-nav__list a[aria-current='page'] {

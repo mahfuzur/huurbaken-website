@@ -2,6 +2,10 @@
 import '@fontsource-variable/fraunces/standard.css';
 import '@fontsource-variable/manrope';
 import '../styles/global.css';
+// The Latin subsets cover all NL/EN/DE copy; preloading them lets the text
+// render in its final font on first paint instead of reflowing on swap.
+import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2?url';
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { t, href, asset, langs, type Lang, type RouteKey } from '../i18n';
@@ -12,12 +16,15 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  /** The bilingual 404: title used as given, no canonical or alternates, never indexed. */
+  notFound?: boolean;
 }
-const { lang, route, title, description, noindex = false } = Astro.props;
+const { lang, route, title, description, notFound = false } = Astro.props;
+const noindex = notFound || (Astro.props.noindex ?? false);
 const d = t(lang);
 const site = Astro.site!;
 const abs = (path: string) => new URL(path, site).href;
-const fullTitle = route === 'home' ? `Huurbaken — ${title}` : `${title} | Huurbaken`;
+const fullTitle = notFound ? title : route === 'home' ? `Huurbaken — ${title}` : `${title} | Huurbaken`;
 const desc = description ?? d.meta.defaultDescription;
 const canonical = abs(href(lang, route));
 const orgLd = {
@@ -37,12 +44,20 @@ const orgLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
-    {langs.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, route))} />)}
-    <link rel="alternate" hreflang="x-default" href={abs(href('nl', route))} />
+    {!notFound && (
+      <>
+        <link rel="canonical" href={canonical} />
+        {langs.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, route))} />)}
+        {/* x-default: the home page's is the root language picker; other pages
+            have no neutral version, so theirs is Dutch (matches sitemap.xml). */}
+        <link rel="alternate" hreflang="x-default" href={route === 'home' ? abs(asset('')) : abs(href('nl', route))} />
+      </>
+    )}
     <link rel="icon" href={asset('favicon.ico')} sizes="32x32" />
     <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
@@ -52,18 +67,24 @@ const orgLd = {
     <meta property="og:site_name" content="Huurbaken" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
-    <meta property="og:url" content={canonical} />
+    {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={abs(asset('brand/og-image.png'))} />
     <meta property="og:locale" content={d.meta.locale} />
+    {langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={t(l).meta.locale} />)}
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
+    <!-- Reveal animations may hide below-the-fold content only when motion is allowed. -->
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-motion');</script>
   </head>
   <body>
     <a class="skip-link" href="#main">{d.a11y.skip}</a>
-    <Header lang={lang} route={route} />
+    <Header lang={lang} route={route} notFound={notFound} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} />
+    <Footer lang={lang} notFound={notFound} />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

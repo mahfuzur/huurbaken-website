@@ -18,6 +18,9 @@
   --field: #918675; /* form-control borders: 3.5:1 on paper (WCAG 1.4.11) */
   --field-hover: #6f6657;
   --focus: var(--petrol); /* focus ring; amber on dark surfaces */
+  /* Focus ring for form fields that draw it with box-shadow instead of an
+     outline: the same 3px, full-strength colour as :focus-visible below. */
+  --focus-ring: 0 0 0 3px var(--focus);
   --error: #a83224;
   --success: #2f7a4a;
 
@@ -52,6 +55,50 @@ html {
   }
 }
 
+/* Lenis (src/scripts/smooth.ts): its recommended rules, from lenis/dist/lenis.css.
+   While Lenis drives the scroll, native smooth scrolling must be off. */
+html.lenis {
+  scroll-behavior: auto;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
+}
+
+/* Scroll reveals (src/scripts/reveal.ts). Only elements the script has
+   queued are hidden, and only while motion is allowed (.js-motion is set in
+   the <head> when prefers-reduced-motion is not "reduce"). */
+.js-motion [data-reveal-pending]:not([data-reveal-stagger]),
+.js-motion [data-reveal-stagger][data-reveal-pending] > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+@media print {
+  .js-motion [data-reveal-pending]:not([data-reveal-stagger]),
+  .js-motion [data-reveal-stagger][data-reveal-pending] > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
@@ -62,6 +109,20 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
+}
+
+/* Dutch compounds ("Appartementencomplexen") are longer than most columns.
+   Hyphenate by the page language (<html lang>) instead of breaking words at
+   an arbitrary letter, and only words long enough to need it: headings in
+   both languages, running text in Dutch only (English rarely needs it). */
+h1,
+h2,
+h3,
+h4,
+:lang(nl) :is(p, li, dd) {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
 }
 
 img {
@@ -114,6 +175,13 @@ a:hover {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* Skip-link and in-page anchor targets take focus so keyboard users continue
+   from there; they are regions, not controls, so they get no ring. */
+main:focus,
+[data-anchor-target]:focus {
+  outline: none;
 }
 
 ::selection {
@@ -340,12 +408,18 @@ a:hover {
   margin-top: 2.2rem;
 }
 
+/* Reduced motion: no transitions at all (a 0.01ms duration would still make
+   every element transition inherited properties such as visibility, so a
+   just-opened menu could not take focus in that frame), and animations jump
+   to their end state once instead of looping. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

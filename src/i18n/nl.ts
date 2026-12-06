@@ -15,9 +15,8 @@ const nl: Dict = {
     newTab: 'opent in een nieuw tabblad',
     close: 'Menu sluiten',
     language: 'Taal',
-    switchTo: 'English',
-    switchToShort: 'EN',
     home: 'Huurbaken home',
+    mainNav: 'Hoofdmenu',
   },
   nav: {
     how: 'Werkwijze',
@@ -422,10 +421,6 @@ const nl: Dict = {
     h1: 'Deze pagina bestaat niet',
     text: 'Misschien is de pagina verplaatst. Ga terug naar de homepage of vraag uw gratis bod aan.',
     home: 'Homepage',
-  },
-
-  langPick: {
-    title: 'Kies uw taal',
   },
 };
 
