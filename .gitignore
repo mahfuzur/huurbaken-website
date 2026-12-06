@@ -3,3 +3,9 @@ dist/
 .astro/
 .env
 .DS_Store
+
+# Brand kit: generated into /brand (committed), copied into /public at dev/build time
+/public/brand/
+/public/favicon.svg
+/public/favicon.ico
+/public/apple-touch-icon.png
