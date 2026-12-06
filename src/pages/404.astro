@@ -32,7 +32,19 @@ const en = t('en').notFound;
   </section>
 </Layout>
 <style>
+  /* Short page: let the content fill the window so the footer sits at the bottom. */
+  :global(body:has(.nf)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  :global(body:has(.nf) main) {
+    flex: 1;
+    display: grid;
+  }
   .nf {
+    display: grid;
+    align-content: center;
     background: var(--sand);
     padding-block: clamp(4rem, 10vw, 8rem);
   }
