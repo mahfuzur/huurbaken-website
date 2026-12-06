@@ -224,10 +224,10 @@ const en = {
     description: 'Tell us about your rented property. Five working days after we receive the documents, you have a firm offer from Huurbaken. Free and without obligation.',
     eyebrow: 'Free and without obligation',
     h1: 'What would we offer for your rented property?',
-    lead: 'Answer a few questions about the property. Your advisor calls you within one working day.',
+    lead: 'Answer a few questions about the property. Within one working day your advisor calls or emails you, whichever you choose.',
     nextTitle: 'What happens next?',
     next: [
-      'Within one working day, your advisor calls you.',
+      'Within one working day, your advisor calls or emails you.',
       'You send the rent roll and the leases, by upload or email.',
       'Five working days after we have the documents, you get a firm written offer.',
       'You decide. If the answer is no, that is the end of it.',
@@ -235,7 +235,7 @@ const en = {
     advisorLabel: 'Your contact',
     advisorName: 'Lena Hoffmann',
     advisorRole: 'Acquisitions Germany, Düsseldorf office',
-    trust: ['No commission or fees', 'Tenancies continue unchanged', 'Your details stay with us'],
+    trust: ['No commission or fees', 'Tenancies continue unchanged', 'No obligation to sell'],
   },
 
   how: {
@@ -244,8 +244,8 @@ const en = {
     h1: 'What happens, and when',
     lead: 'Most sales take 4 to 8 weeks from your first call to the money in your account. This is what happens in that time, and what we need from you.',
     steps: [
-      { title: 'You get in touch', time: 'Day 0', text: 'Fill in the form or call us. We need the address, the type of property and how it is let.' },
-      { title: 'Introductory call', time: 'Within 1 working day', text: 'Your advisor calls to talk through the price you expect, your timing and anything we should know about the tenants.' },
+      { title: 'You get in touch', time: 'Day 0', text: 'Fill in the form or call us. We need the type of property, the postcode and the number of units.' },
+      { title: 'First conversation', time: 'Within 1 working day', text: 'Your advisor calls or emails, as you chose, to talk through the price you expect, your timing and anything we should know about the tenants.' },
       { title: 'Documents and one visit', time: 'Usually days 1–5', text: 'You upload the rent roll, the leases and the latest service-charge statement. If we need to see the building, our surveyor comes once, on a date agreed with the tenants.' },
       { title: 'Firm written offer', time: 'Within 5 working days of the documents', text: 'The offer shows line by line how we reached the price, like the worked example on our homepage. It is valid for 14 days.' },
       { title: 'Contract and notary', time: 'Usually weeks 3–5', text: 'We draft the purchase contract and book the notary for a date that suits you. We pay the notary and the property transfer tax.' },
@@ -305,7 +305,7 @@ const en = {
       { q: 'How do you determine the price?', a: 'We look at the rent, the location, the condition of the building and the terms of the leases. The written offer shows how each of them affects the price.' },
       { q: 'Who tells the tenants?', a: 'We do it together with you, once the purchase contract is signed. Each tenant gets a personal letter and a named contact at Huurbaken.' },
       { q: 'What happens with deposits and service charges?', a: 'Deposits pass to us at handover. Service charges are settled up to the transfer date, and we prepare that settlement for you.' },
-      { q: 'What happens to my data?', a: 'We use your details only to assess your property and to contact you about it. We never sell or share them. Our privacy policy has the details.' },
+      { q: 'What happens to my data?', a: 'We use your details only to assess this property and to contact you about it, and we never sell them. Our privacy policy explains who processes them on our behalf and how long we keep them.' },
     ],
   },
 

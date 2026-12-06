@@ -225,10 +225,10 @@ const nl: Dict = {
     description: 'Vertel ons over uw verhuurde pand. Vijf werkdagen nadat we de stukken hebben ontvangen, heeft u een vast bod van Huurbaken. Gratis en vrijblijvend.',
     eyebrow: 'Gratis en vrijblijvend',
     h1: 'Wat zouden we bieden voor uw verhuurde pand?',
-    lead: 'Beantwoord een paar vragen over het pand. Uw adviseur belt u binnen één werkdag.',
+    lead: 'Beantwoord een paar vragen over het pand. Binnen één werkdag belt of mailt uw adviseur u, net wat u kiest.',
     nextTitle: 'Wat gebeurt er hierna?',
     next: [
-      'Binnen één werkdag belt uw adviseur u.',
+      'Binnen één werkdag belt of mailt uw adviseur u.',
       'U stuurt de huurlijst en de huurcontracten, via upload of per e-mail.',
       'Uiterlijk vijf werkdagen nadat we de stukken hebben, ontvangt u een vast, schriftelijk bod.',
       'U beslist. Zegt u nee, dan houdt het daar op.',
@@ -236,7 +236,7 @@ const nl: Dict = {
     advisorLabel: 'Uw contactpersoon',
     advisorName: 'Sanne de Vries',
     advisorRole: 'Aankoop Nederland',
-    trust: ['Geen courtage of kosten', 'Huurcontracten lopen gewoon door', 'Uw gegevens blijven bij ons'],
+    trust: ['Geen courtage of kosten', 'Huurcontracten lopen gewoon door', 'U zit nergens aan vast'],
   },
 
   how: {
@@ -245,8 +245,8 @@ const nl: Dict = {
     h1: 'Wat er gebeurt, en wanneer',
     lead: 'De meeste verkopen duren 4 tot 8 weken, van het eerste gesprek tot het geld op uw rekening. Dit gebeurt er in die tijd, en dit hebben we van u nodig.',
     steps: [
-      { title: 'U neemt contact op', time: 'Dag 0', text: 'Vul het formulier in of bel ons. We hebben alleen het adres nodig, het soort pand en hoe het verhuurd is.' },
-      { title: 'Kennismakingsgesprek', time: 'Binnen 1 werkdag', text: 'Uw adviseur belt om uw prijsverwachting en planning door te nemen, en wat we over de huurders moeten weten.' },
+      { title: 'U neemt contact op', time: 'Dag 0', text: 'Vul het formulier in of bel ons. We hebben alleen het soort pand, de postcode en het aantal woningen nodig.' },
+      { title: 'Eerste contact', time: 'Binnen 1 werkdag', text: 'Uw adviseur belt of mailt, zoals u heeft aangegeven, om uw prijsverwachting en planning door te nemen, en wat we over de huurders moeten weten.' },
       { title: 'Stukken en één bezoek', time: 'Meestal dag 1–5', text: 'U uploadt de huurlijst, de huurcontracten en de laatste servicekostenafrekening. Moeten we het pand zien, dan komt onze taxateur één keer langs, op een moment dat de huurders schikt.' },
       { title: 'Vast, schriftelijk bod', time: 'Binnen 5 werkdagen na de stukken', text: 'In het bod ziet u regel voor regel hoe we tot de prijs komen, zoals in het rekenvoorbeeld op onze homepage. Het bod is 14 dagen geldig.' },
       { title: 'Koopakte en notaris', time: 'Meestal week 3–5', text: 'Wij stellen de koopakte op en plannen de notaris op een datum die u schikt. De notariskosten en de overdrachtsbelasting zijn voor onze rekening.' },
@@ -306,7 +306,7 @@ const nl: Dict = {
       { q: 'Hoe bepalen jullie de prijs?', a: 'We kijken naar de huur, de ligging, de staat van het pand en de huurvoorwaarden. In het schriftelijke bod ziet u hoe elk daarvan de prijs beïnvloedt.' },
       { q: 'Wie vertelt het de huurders?', a: 'Dat doen we samen met u, zodra de koopakte is getekend. Elke huurder krijgt een persoonlijke brief en een vaste contactpersoon bij Huurbaken.' },
       { q: 'Wat gebeurt er met de borg en de servicekosten?', a: 'De borg gaat bij de overdracht naar ons over. De servicekosten worden verrekend tot de overdrachtsdatum; die afrekening maken wij voor u.' },
-      { q: 'Wat gebeurt er met mijn gegevens?', a: 'We gebruiken uw gegevens alleen om uw pand te beoordelen en contact met u op te nemen. We verkopen of delen ze nooit. Meer hierover leest u in onze privacyverklaring.' },
+      { q: 'Wat gebeurt er met mijn gegevens?', a: 'We gebruiken uw gegevens alleen om dit pand te beoordelen en daarover contact met u op te nemen, en we verkopen ze nooit. In onze privacyverklaring leest u wie ze namens ons verwerkt en hoe lang we ze bewaren.' },
     ],
   },
 
