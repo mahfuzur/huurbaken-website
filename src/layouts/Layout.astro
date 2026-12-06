@@ -2,6 +2,10 @@
 import '@fontsource-variable/fraunces/standard.css';
 import '@fontsource-variable/manrope';
 import '../styles/global.css';
+// The Latin subsets cover all NL/EN/DE copy; preloading them lets the text
+// render in its final font on first paint instead of reflowing on swap.
+import frauncesLatin from '@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2?url';
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { t, href, asset, langs, type Lang, type RouteKey } from '../i18n';
@@ -40,6 +44,8 @@ const orgLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     {noindex && <meta name="robots" content="noindex" />}
