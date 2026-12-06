@@ -1,8 +1,9 @@
 ---
 // Root: send visitors to their language. Saved choice > browser language > Dutch.
-import { href } from '../i18n';
+import { href, asset, langs } from '../i18n';
 const nl = href('nl', 'home');
 const en = href('en', 'home');
+const abs = (path: string) => new URL(path, Astro.site).href;
 ---
 <!doctype html>
 <html lang="nl">
@@ -10,9 +11,16 @@ const en = href('en', 'home');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Huurbaken</title>
-    <meta name="robots" content="noindex" />
-    <link rel="canonical" href={new URL(nl, Astro.site).href} />
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} type="image/svg+xml" />
+    <!-- The root is the home page's hreflang x-default, so it is indexable and
+         its own canonical, with the same alternates as the two home pages. -->
+    <link rel="canonical" href={abs(asset(''))} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, 'home'))} />)}
+    <link rel="alternate" hreflang="x-default" href={abs(asset(''))} />
+    <link rel="icon" href={asset('favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <link rel="manifest" href={asset('site.webmanifest')} />
+    <meta name="theme-color" content="#1F5C63" />
     <script is:inline define:vars={{ nl, en }}>
       let pick = null;
       try { pick = localStorage.getItem('hb-lang'); } catch {}
