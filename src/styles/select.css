@@ -29,7 +29,7 @@
 .hb-select__button[data-open] {
   outline: none;
   border-color: var(--petrol);
-  box-shadow: 0 0 0 4px rgb(31 92 99 / 0.15);
+  box-shadow: var(--focus-ring);
 }
 .hb-select__button[aria-invalid='true'] {
   border-color: var(--error);

@@ -16,6 +16,12 @@ export const GET: APIRoute = ({ site }) => {
       `<xhtml:link rel="alternate" hreflang="x-default" href="${key === 'home' ? root : abs(href('nl', key))}"/>`;
     return langs.map((lang) => `<url><loc>${abs(href(lang, key))}</loc><lastmod>${lastmod}</lastmod>${alts}</url>`);
   });
+  // The root language picker is indexable and is the home page's x-default,
+  // so it is listed too, with the same alternates as the home pages.
+  const homeAlts =
+    langs.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${abs(href(l, 'home'))}"/>`).join('') +
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${root}"/>`;
+  urls.unshift(`<url><loc>${root}</loc><lastmod>${lastmod}</lastmod>${homeAlts}</url>`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join('\n')}
