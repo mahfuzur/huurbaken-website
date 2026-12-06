@@ -10,19 +10,22 @@ const d = t(lang);
     <PageHero title={d.privacy.h1} lead={d.privacy.updated} />
     <section class="section">
       <div class="container prose">
-        {d.privacy.sections.map((s) => (<><h2>{s.h}</h2><p>{s.p}</p></>))}
+        <p class="legal__note">{d.privacy.testNote}</p>
+        {d.privacy.sections.map((s) => (<><h2>{s.h}</h2>{s.p.map((p) => <p>{p}</p>)}</>))}
       </div>
     </section>
   </>
 ) : (
   <>
-    <PageHero title={d.imprint.h1} />
+    <PageHero title={d.imprint.h1} lead={d.imprint.lead} />
     <section class="section">
       <div class="container prose">
+        <p class="legal__note">{d.imprint.note}</p>
         <dl class="imprint">
           {d.imprint.rows.map((r) => (<><dt>{r.k}</dt><dd>{r.v}</dd></>))}
         </dl>
-        <p class="imprint__note">{d.imprint.note}</p>
+        <h2>{d.imprint.disputeTitle}</h2>
+        <p>{d.imprint.dispute}</p>
       </div>
     </section>
   </>
@@ -30,7 +33,7 @@ const d = t(lang);
 <style>
   .imprint {
     display: grid;
-    grid-template-columns: minmax(140px, max-content) 1fr;
+    grid-template-columns: minmax(140px, 16rem) 1fr;
     gap: 0.9rem 2rem;
     margin: 0 0 2rem;
   }
@@ -40,10 +43,11 @@ const d = t(lang);
   .imprint dd {
     margin: 0;
   }
-  .imprint__note {
+  .legal__note {
     padding: 1rem 1.25rem;
     border-radius: var(--radius-sm);
     background: var(--amber-100);
+    margin-bottom: 2rem;
   }
   @media (max-width: 520px) {
     .imprint {

@@ -319,32 +319,86 @@ const nl: Dict = {
 
   privacy: {
     title: 'Privacyverklaring',
-    description: 'Hoe Huurbaken met uw persoonsgegevens omgaat.',
+    description: 'Welke persoonsgegevens deze website verwerkt, waarom, hoe lang, en welke rechten u heeft.',
     h1: 'Privacyverklaring',
     updated: 'Laatst bijgewerkt: 6 december 2026',
+    testNote: 'Huurbaken is een fictief bedrijf en deze website is een demo. De bedrijfsgegevens hieronder zijn testdata; wat er staat over hosting, de formulierdienst en opslag in de browser klopt met hoe deze site echt werkt.',
     sections: [
-      { h: 'Wie wij zijn', p: 'Huurbaken GmbH, Musterstraße 12, 40213 Düsseldorf, Duitsland, is verantwoordelijk voor de verwerking van uw persoonsgegevens via deze website. Dit is een fictief bedrijf; deze pagina is voorbeeldtekst.' },
-      { h: 'Wat wij verzamelen', p: 'Als u ons formulier gebruikt, verwerken wij de gegevens die u invult: uw naam, e-mailadres, telefoonnummer, het adres van het pand en de informatie over het pand die u verstrekt.' },
-      { h: 'Waarom wij ze gebruiken', p: 'Alleen om uw pand te beoordelen, u een bod te doen en daarover contact met u op te nemen (art. 6 lid 1 sub b AVG: precontractuele maatregelen).' },
-      { h: 'Hoe lang wij ze bewaren', p: 'Volgt er geen verkoop, dan verwijderen wij uw gegevens 12 maanden na ons laatste contact, tenzij de wet ons verplicht ze langer te bewaren.' },
-      { h: 'Lettertypen en tracking', p: 'Deze website gebruikt geen trackingcookies of analysetools. Lettertypen staan op onze eigen server, dus er gaan geen gegevens naar lettertypeleveranciers.' },
-      { h: 'Uw rechten', p: 'U kunt ons vragen uw gegevens in te zien, te corrigeren of te verwijderen, of bezwaar maken tegen de verwerking, via hallo@huurbaken.example. U kunt ook een klacht indienen bij een toezichthouder.' },
+      {
+        h: 'Wie is verantwoordelijk',
+        p: [
+          'Verwerkingsverantwoordelijke in de zin van de AVG is Huurbaken GmbH, Musterstraße 12, 40213 Düsseldorf, Duitsland. Telefoon +49 211 000 000 0, e-mail hallo@huurbaken.example.',
+        ],
+      },
+      {
+        h: 'Hosting en serverlogs',
+        p: [
+          'Deze website wordt gehost op GitHub Pages, een dienst van GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, Verenigde Staten. Als u een pagina opent, verwerken de servers van GitHub de technische gegevens die elke browser meestuurt, zoals uw IP-adres, datum en tijd, de opgevraagde pagina en de user agent van uw browser, en kunnen die in serverlogs vastleggen. Dat is nodig om de pagina’s te leveren en de dienst te beveiligen.',
+          'De rechtsgrond is ons gerechtvaardigd belang bij een betrouwbare en veilige website (art. 6 lid 1 sub f AVG). GitHub, Inc. is gecertificeerd onder het EU-VS Data Privacy Framework, waarvan de Europese Commissie heeft vastgesteld dat het een passend beschermingsniveau biedt (art. 45 AVG).',
+        ],
+      },
+      {
+        h: 'Wat wij via het formulier ontvangen',
+        p: [
+          'Als u een bod aanvraagt, ontvangen wij: het soort vastgoed, de postcode en het aantal verhuureenheden; als u die invult, de kale huur per maand en wanneer u wilt verkopen; uw naam, hoe u benaderd wilt worden en het bijbehorende telefoonnummer of e-mailadres; een eventueel bericht; en de bevestiging dat u deze verklaring heeft gelezen. Daarnaast leggen wij datum en tijd, de taal van de pagina en een referentienummer vast.',
+          'Het formulier wordt verstuurd via Web3Forms (web3forms.com), een dienst die formulieren als e-mail doorstuurt. Web3Forms verwerkt de gegevens in onze opdracht en alleen om ze per e-mail aan ons door te sturen. De e-mail komt daarna in onze mailbox terecht.',
+        ],
+      },
+      {
+        h: 'Waarvoor wij ze gebruiken, en op welke grond',
+        p: [
+          'Wij gebruiken deze gegevens alleen om uw aanvraag te beantwoorden: om contact met u op te nemen, uw pand te beoordelen en een bod voor te bereiden. De rechtsgrond is art. 6 lid 1 sub b AVG, omdat u ons vraagt deze stappen te zetten voordat er mogelijk een overeenkomst komt.',
+          'Met het vinkje in het formulier bevestigt u dat u deze verklaring heeft gelezen. Het is geen verzoek om toestemming. Wij verkopen uw gegevens niet en gebruiken ze niet voor reclame.',
+        ],
+      },
+      {
+        h: 'Hoe lang wij ze bewaren',
+        p: [
+          'Volgt er geen verkoop, dan verwijderen wij uw gegevens 12 maanden na ons laatste contact. Volgt er wel een verkoop, dan bewaren wij de stukken die het Duitse handels- en belastingrecht voorschrijft, tot maximaal 10 jaar.',
+        ],
+      },
+      {
+        h: 'Cookies en opslag in uw browser',
+        p: [
+          'Deze website plaatst geen cookies. Het enige dat zij in uw browser bewaart, is uw taalkeuze, onder de sleutel hb-lang in local storage, en alleen als u van taal wisselt. Zo opent de site de volgende keer in die taal. Deze keuze blijft op uw apparaat en wordt nooit naar ons gestuurd. Opslag is strikt noodzakelijk voor een functie waar u zelf om vraagt (§ 25 lid 2 nr. 2 TDDDG).',
+          'Wat u in het formulier invult, wordt niet in uw browser bewaard.',
+        ],
+      },
+      {
+        h: 'Lettertypen en statistieken',
+        p: [
+          'De lettertypen komen van dezelfde server als de website, dus uw browser doet geen verzoeken aan Google Fonts of een andere lettertypeleverancier. Wij gebruiken geen analysetools, trackingpixels of social-media-plug-ins.',
+        ],
+      },
+      {
+        h: 'Uw rechten',
+        p: [
+          'U heeft het recht op inzage in uw gegevens (art. 15 AVG), op correctie (art. 16) of verwijdering (art. 17), op beperking van de verwerking (art. 18), op overdracht van uw gegevens (art. 20) en op bezwaar tegen verwerking op grond van gerechtvaardigd belang (art. 21). Wilt u een van deze rechten gebruiken, schrijf dan naar hallo@huurbaken.example.',
+          'U kunt ook een klacht indienen bij een toezichthouder. Voor ons is dat de Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Kavalleriestraße 2–4, 40213 Düsseldorf. U kunt zich ook wenden tot de toezichthouder in uw eigen land, in Nederland de Autoriteit Persoonsgegevens.',
+        ],
+      },
     ],
   },
 
   imprint: {
     title: 'Impressum',
-    description: 'Juridische informatie over Huurbaken GmbH.',
+    description: 'Wettelijk verplichte gegevens over Huurbaken GmbH volgens § 5 DDG.',
     h1: 'Impressum',
+    lead: 'Gegevens volgens § 5 van de Duitse Digitale-Dienstenwet (DDG).',
     rows: [
-      { k: 'Bedrijf', v: 'Huurbaken GmbH (fictief)' },
+      { k: 'Bedrijf', v: 'Huurbaken GmbH' },
+      { k: 'Rechtsvorm', v: 'Gesellschaft mit beschränkter Haftung (GmbH, vergelijkbaar met een bv)' },
       { k: 'Adres', v: 'Musterstraße 12, 40213 Düsseldorf, Duitsland' },
-      { k: 'Directeur', v: 'Jonas Becker' },
-      { k: 'Handelsregister', v: 'Amtsgericht Düsseldorf, HRB 00000 (testdata)' },
-      { k: 'Btw-nummer', v: 'DE000000000 (testdata)' },
-      { k: 'Contact', v: '+49 211 000 000 0 · hallo@huurbaken.example' },
+      { k: 'Directeur (Geschäftsführer)', v: 'Jonas Becker' },
+      { k: 'Telefoon', v: '+49 211 000 000 0' },
+      { k: 'E-mail', v: 'hallo@huurbaken.example' },
+      { k: 'Handelsregister', v: 'Amtsgericht Düsseldorf, HRB 00000' },
+      { k: 'Btw-identificatienummer (§ 27a UStG)', v: 'DE000000000' },
+      { k: 'Verantwoordelijk voor de inhoud (§ 18 lid 2 MStV)', v: 'Jonas Becker, Musterstraße 12, 40213 Düsseldorf' },
     ],
-    note: 'Deze website is gemaakt als ontwerp- en ontwikkelopdracht. Huurbaken bestaat niet en koopt geen vastgoed.',
+    disputeTitle: 'Geschillenbeslechting voor consumenten',
+    dispute: 'Wij zijn niet bereid en niet verplicht om deel te nemen aan geschillenbeslechting voor een consumentengeschillencommissie (§ 36 VSBG).',
+    note: 'Testdata: Huurbaken bestaat niet en koopt geen vastgoed. De namen, het registernummer, het btw-nummer, het telefoonnummer en het e-mailadres op deze pagina zijn plaatsvervangers voor een ontwerp- en ontwikkelopdracht.',
   },
 
   thanks: {

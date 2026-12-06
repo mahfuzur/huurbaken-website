@@ -318,32 +318,86 @@ const en = {
 
   privacy: {
     title: 'Privacy policy',
-    description: 'How Huurbaken handles your personal data.',
+    description: 'What personal data this website processes, why, for how long, and your rights.',
     h1: 'Privacy policy',
     updated: 'Last updated: 6 December 2026',
+    testNote: 'Huurbaken is a fictional company and this website is a demo. The company details below are test data; the description of hosting, the form service and browser storage matches how this site actually works.',
     sections: [
-      { h: 'Who we are', p: 'Huurbaken GmbH, Musterstraße 12, 40213 Düsseldorf, Germany, is responsible for processing your personal data via this website. This is a fictional company; this page is example text.' },
-      { h: 'What we collect', p: 'When you use our form we process the details you enter: your name, email address, phone number, property address and the property information you provide.' },
-      { h: 'Why we use it', p: 'Only to assess your property, to make you an offer and to contact you about it (Art. 6(1)(b) GDPR: steps prior to entering into a contract).' },
-      { h: 'How long we keep it', p: 'If no sale follows, we delete your details 12 months after our last contact, unless the law requires us to keep them longer.' },
-      { h: 'Fonts and tracking', p: 'This website does not use tracking cookies or analytics. Fonts are hosted on our own server, so no data is sent to font providers.' },
-      { h: 'Your rights', p: 'You may ask us to access, correct or delete your data, or object to its processing, by writing to hallo@huurbaken.example. You may also lodge a complaint with a data-protection authority.' },
+      {
+        h: 'Who is responsible',
+        p: [
+          'The controller under the GDPR is Huurbaken GmbH, Musterstraße 12, 40213 Düsseldorf, Germany. Phone +49 211 000 000 0, email hallo@huurbaken.example.',
+        ],
+      },
+      {
+        h: 'Hosting and server logs',
+        p: [
+          'This website is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you open a page, GitHub’s servers process the technical data every browser sends, such as your IP address, the date and time, the page requested and your browser’s user agent, and may record them in server logs. This is needed to deliver the pages and to keep the service secure.',
+          'The legal basis is our legitimate interest in a reliable and secure website (Art. 6(1)(f) GDPR). GitHub, Inc. is certified under the EU-US Data Privacy Framework, which the European Commission recognises as providing an adequate level of protection (Art. 45 GDPR).',
+        ],
+      },
+      {
+        h: 'What we collect through the form',
+        p: [
+          'When you request an offer we receive: the type of property, its postcode and the number of rental units; if you give them, the monthly cold rent and when you would like to sell; your name, how you want to be contacted and the matching phone number or email address; any message you write; and confirmation that you have read this policy. We also record the date and time, the language of the page and a reference number.',
+          'The form is delivered by Web3Forms (web3forms.com), a form-to-email service that processes the data on our behalf only to forward it to us by email. The email then reaches our mailbox.',
+        ],
+      },
+      {
+        h: 'Why we use it, and on what legal basis',
+        p: [
+          'We use these details only to answer your request: to contact you, assess your property and prepare an offer. The legal basis is Art. 6(1)(b) GDPR, because you ask us to take these steps before a possible contract.',
+          'The checkbox in the form confirms that you have read this policy. It is not a request for consent. We do not sell your details and do not use them for advertising.',
+        ],
+      },
+      {
+        h: 'How long we keep it',
+        p: [
+          'If no sale follows, we delete your details 12 months after our last contact with you. If a sale follows, we keep the records that German commercial and tax law require, for up to 10 years.',
+        ],
+      },
+      {
+        h: 'Cookies and browser storage',
+        p: [
+          'This website sets no cookies. The only thing it stores in your browser is your language choice, under the key hb-lang in local storage, and only when you switch language. It lets the site open in that language next time, stays on your device and is never sent to us. Storing it is strictly necessary for a function you asked for (§ 25(2) no. 2 TDDDG).',
+          'What you type into the form is not stored in your browser.',
+        ],
+      },
+      {
+        h: 'Fonts and analytics',
+        p: [
+          'Fonts are served from the same host as the website, so your browser makes no requests to Google Fonts or any other font provider. We do not use analytics, tracking pixels or social media plug-ins.',
+        ],
+      },
+      {
+        h: 'Your rights',
+        p: [
+          'You have the right to access your data (Art. 15 GDPR), to have it corrected (Art. 16) or erased (Art. 17), to restrict its processing (Art. 18), to receive it in a portable format (Art. 20) and to object to processing based on legitimate interests (Art. 21). To use these rights, write to hallo@huurbaken.example.',
+          'You may also complain to a data protection authority. Ours is the State Commissioner for Data Protection and Freedom of Information of North Rhine-Westphalia (LDI NRW), Kavalleriestraße 2–4, 40213 Düsseldorf. You can also contact the authority where you live, such as the Autoriteit Persoonsgegevens in the Netherlands.',
+        ],
+      },
     ],
   },
 
   imprint: {
     title: 'Imprint',
-    description: 'Legal information about Huurbaken GmbH.',
+    description: 'Legal information about Huurbaken GmbH under § 5 DDG.',
     h1: 'Imprint',
+    lead: 'Information under § 5 of the German Digital Services Act (DDG).',
     rows: [
-      { k: 'Company', v: 'Huurbaken GmbH (fictional)' },
+      { k: 'Company', v: 'Huurbaken GmbH' },
+      { k: 'Legal form', v: 'Gesellschaft mit beschränkter Haftung (GmbH, private limited company)' },
       { k: 'Address', v: 'Musterstraße 12, 40213 Düsseldorf, Germany' },
-      { k: 'Managing director', v: 'Jonas Becker' },
-      { k: 'Commercial register', v: 'Amtsgericht Düsseldorf, HRB 00000 (test data)' },
-      { k: 'VAT ID', v: 'DE000000000 (test data)' },
-      { k: 'Contact', v: '+49 211 000 000 0 · hallo@huurbaken.example' },
+      { k: 'Managing director (Geschäftsführer)', v: 'Jonas Becker' },
+      { k: 'Phone', v: '+49 211 000 000 0' },
+      { k: 'Email', v: 'hallo@huurbaken.example' },
+      { k: 'Commercial register', v: 'Amtsgericht Düsseldorf, HRB 00000' },
+      { k: 'VAT ID (§ 27a UStG)', v: 'DE000000000' },
+      { k: 'Responsible for content (§ 18(2) MStV)', v: 'Jonas Becker, Musterstraße 12, 40213 Düsseldorf' },
     ],
-    note: 'This website was built as a design and development exercise. Huurbaken does not exist and does not buy property.',
+    disputeTitle: 'Consumer dispute resolution',
+    dispute: 'We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board (§ 36 VSBG).',
+    note: 'Test data: Huurbaken does not exist and does not buy property. The names, register number, VAT ID, phone number and email address on this page are placeholders for a design and development exercise.',
   },
 
   thanks: {
