@@ -8,10 +8,16 @@ const { lang } = Astro.props;
 const d = t(lang);
 const f = d.form;
 const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
-const msgs = { ...f.errors, network: fmt(f.errors.network, { phone: d.company.phone }), sending: f.sending, submit: f.submit };
-const consentParts = f.consent.split('{privacy}');
-const types = Object.entries(f.types);
-const occupancies = Object.entries(f.occupancies);
+const msgs = { ...f.errors, sending: f.sending, submit: f.submit };
+// Labels for the lead summary: English for the email Huurbaken receives,
+// the page language for the mailto fallback the owner sends themselves.
+const mailDict = (l: Lang) => {
+  const x = t(l).form;
+  return { ...x.mail, types: x.types, timings: x.timings, contactPrefs: x.contactPrefs };
+};
+const mail = { en: mailDict('en'), page: mailDict(lang), to: d.company.email };
+const ackParts = f.ack.split('{privacy}');
+const networkParts = f.errors.network.split('{phone}');
 const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
 ---
 <form
@@ -22,6 +28,7 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
   data-key={key}
   data-thanks={href(lang, 'thanks')}
   data-msgs={JSON.stringify(msgs)}
+  data-mail={JSON.stringify(mail)}
 >
   <div class="lead-form__progress" aria-hidden="true"><span data-progress></span></div>
   <p class="lead-form__required">{f.requiredNote}</p>
@@ -31,9 +38,11 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
 
   <div class="lead-form__summary" role="alert" data-summary hidden></div>
 
-  <!-- Honeypot: humans never see or fill this. -->
+  <!-- Spam traps: humans never see or fill these. "website" is ours,
+       "botcheck" is the one Web3Forms checks on its side. -->
   <div class="hp" aria-hidden="true">
     <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
   </div>
 
   <fieldset class="lead-form__step" data-step="1" data-title={f.step1}>
@@ -42,75 +51,52 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     <div class="field" data-field="type">
       <span class="field__label" id="lbl-type">{f.type}</span>
       <div class="choice-grid" role="radiogroup" aria-labelledby="lbl-type" aria-describedby="err-type">
-        {types.map(([value, label]) => (
+        {opts(f.types).map(({ value, label }) => (
           <label class="choice">
             <input type="radio" name="type" value={value} required />
             <span class="choice__box"><Icon name="tick" size={16} class="choice__tick" />{label}</span>
           </label>
         ))}
       </div>
-      <p class="field__error" id="err-type"></p>
+      <div class="field__msgs"><p class="field__error" id="err-type"></p></div>
     </div>
 
-    <div class="field" data-field="street">
-      <label for="f-street">{f.street}</label>
-      <input id="f-street" name="street" type="text" autocomplete="street-address" required aria-describedby="err-street" />
-      <p class="field__error" id="err-street"></p>
-    </div>
-
-    <div class="field-row field-row--address">
+    <div class="field-row">
       <div class="field" data-field="postcode">
         <label for="f-postcode">{f.postcode}</label>
-        <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" required aria-describedby="err-postcode" />
-        <p class="field__error" id="err-postcode"></p>
+        <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" autocapitalize="characters" maxlength="10" required aria-describedby="hint-postcode err-postcode" />
+        <div class="field__msgs">
+          <p class="field__hint" id="hint-postcode">{f.postcodeHint}</p>
+          <p class="field__error" id="err-postcode"></p>
+        </div>
       </div>
-      <div class="field" data-field="city">
-        <label for="f-city">{f.city}</label>
-        <input id="f-city" name="city" type="text" autocomplete="address-level2" required aria-describedby="err-city" />
-        <p class="field__error" id="err-city"></p>
-      </div>
-      <div class="field" data-field="country">
-        <label for="f-country" id="lbl-country">{f.country}</label>
-        <Select client:load id="f-country" name="country" labelledBy="lbl-country" describedBy="err-country" defaultValue={lang === 'nl' ? 'NL' : 'DE'} options={opts(f.countries)} />
-        <p class="field__error" id="err-country"></p>
+      <div class="field" data-field="units">
+        <label for="f-units">{f.units}</label>
+        <input id="f-units" name="units" type="number" inputmode="numeric" min="1" max="999" value="1" required aria-describedby="hint-units err-units" />
+        <div class="field__msgs">
+          <p class="field__hint" id="hint-units">{f.unitsHint}</p>
+          <p class="field__error" id="err-units"></p>
+        </div>
       </div>
     </div>
 
     <div class="field-row">
-      <div class="field" data-field="units">
-        <label for="f-units">{f.units}</label>
-        <input id="f-units" name="units" type="number" inputmode="numeric" min="1" max="999" value="1" required aria-describedby="hint-units err-units" />
-        <p class="field__hint" id="hint-units">{f.unitsHint}</p>
-        <p class="field__error" id="err-units"></p>
-      </div>
       <div class="field" data-field="rent">
         <label for="f-rent">{f.rent} <span class="field__opt">{f.optional}</span></label>
         <div class="input-affix">
           <span aria-hidden="true">€</span>
           <input id="f-rent" name="rent" type="text" inputmode="decimal" aria-describedby="hint-rent err-rent" />
         </div>
-        <p class="field__hint" id="hint-rent">{f.rentHint}</p>
-        <p class="field__error" id="err-rent"></p>
+        <div class="field__msgs">
+          <p class="field__hint" id="hint-rent">{f.rentHint}</p>
+          <p class="field__error" id="err-rent"></p>
+        </div>
       </div>
-    </div>
-
-    <div class="field" data-field="occupancy">
-      <span class="field__label" id="lbl-occ">{f.occupancy}</span>
-      <div class="choice-grid choice-grid--3" role="radiogroup" aria-labelledby="lbl-occ" aria-describedby="err-occupancy">
-        {occupancies.map(([value, label]) => (
-          <label class="choice">
-            <input type="radio" name="occupancy" value={value} required />
-            <span class="choice__box"><Icon name="tick" size={16} class="choice__tick" />{label}</span>
-          </label>
-        ))}
+      <div class="field" data-field="timing">
+        <label for="f-timing" id="lbl-timing">{f.timing} <span class="field__opt">{f.optional}</span></label>
+        <Select client:load id="f-timing" name="timing" labelledBy="lbl-timing" placeholder={f.choose} options={opts(f.timings)} />
+        <div class="field__msgs"></div>
       </div>
-      <p class="field__error" id="err-occupancy"></p>
-    </div>
-
-    <div class="field" data-field="timing">
-      <label for="f-timing" id="lbl-timing">{f.timing}</label>
-      <Select client:load id="f-timing" name="timing" labelledBy="lbl-timing" describedBy="err-timing" placeholder={f.choose} options={opts(f.timings)} />
-      <p class="field__error" id="err-timing"></p>
     </div>
 
     <button type="button" class="btn btn--block" data-next>{f.next}<Icon name="arrow" /></button>
@@ -122,25 +108,13 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     <div class="field" data-field="name">
       <label for="f-name">{f.name}</label>
       <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name" />
-      <p class="field__error" id="err-name"></p>
-    </div>
-    <div class="field-row">
-      <div class="field" data-field="email">
-        <label for="f-email">{f.email}</label>
-        <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email" />
-        <p class="field__error" id="err-email"></p>
-      </div>
-      <div class="field" data-field="phone">
-        <label for="f-phone">{f.phone}</label>
-        <input id="f-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="err-phone" />
-        <p class="field__error" id="err-phone"></p>
-      </div>
+      <div class="field__msgs"><p class="field__error" id="err-name"></p></div>
     </div>
 
     <div class="field" data-field="contactPref">
       <span class="field__label" id="lbl-pref">{f.contactPref}</span>
       <div class="choice-grid choice-grid--2" role="radiogroup" aria-labelledby="lbl-pref">
-        {Object.entries(f.contactPrefs).map(([value, label], i) => (
+        {opts(f.contactPrefs).map(({ value, label }, i) => (
           <label class="choice">
             <input type="radio" name="contactPref" value={value} checked={i === 0} />
             <span class="choice__box"><Icon name="tick" size={16} class="choice__tick" />{label}</span>
@@ -149,17 +123,35 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
       </div>
     </div>
 
-    <div class="field" data-field="message">
-      <label for="f-message">{f.message}</label>
-      <textarea id="f-message" name="message" rows="3" placeholder={f.messagePlaceholder}></textarea>
+    <!-- Only the channel chosen above is shown and required. -->
+    <div class="field" data-field="phone" data-contact="phone">
+      <label for="f-phone">{f.phone}</label>
+      <input id="f-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="err-phone" />
+      <div class="field__msgs"><p class="field__error" id="err-phone"></p></div>
+    </div>
+    <div class="field" data-field="email" data-contact="email" hidden>
+      <label for="f-email">{f.email}</label>
+      <input id="f-email" name="email" type="email" autocomplete="email" required disabled aria-describedby="err-email" />
+      <div class="field__msgs"><p class="field__error" id="err-email"></p></div>
     </div>
 
-    <div class="field" data-field="consent">
-      <label class="consent">
-        <input type="checkbox" name="consent" required aria-describedby="err-consent" />
-        <span>{consentParts[0]}<a href={href(lang, 'privacy')} target="_blank">{f.consentLink}<span class="visually-hidden"> ({d.a11y.newTab})</span></a>{consentParts[1]}</span>
+    <div class="field" data-field="message">
+      <label for="f-message">{f.message} <span class="field__opt">{f.optional}</span></label>
+      <textarea id="f-message" name="message" rows="3" maxlength="2000" placeholder={f.messagePlaceholder}></textarea>
+    </div>
+
+    <div class="field" data-field="ack">
+      <label class="ack">
+        <input type="checkbox" name="ack" required aria-describedby="err-ack" />
+        <span>{ackParts[0]}<a href={href(lang, 'privacy')} target="_blank">{f.ackLink}<span class="visually-hidden"> ({d.a11y.newTab})</span></a>{ackParts[1]}</span>
       </label>
-      <p class="field__error" id="err-consent"></p>
+      <div class="field__msgs"><p class="field__error" id="err-ack"></p></div>
+    </div>
+
+    <div class="lead-form__send-error" role="alert" tabindex="-1" data-send-error hidden>
+      <p class="lead-form__send-error-text">{networkParts[0]}<a href={`tel:${d.company.phoneHref}`}>{d.company.phone}</a>{networkParts[1]}</p>
+      <a class="lead-form__mail" data-mail-link href={`mailto:${d.company.email}`}><Icon name="mail" size={18} />{f.errors.mailLink}</a>
+      <p class="lead-form__mail-hint">{f.errors.mailHint}</p>
     </div>
 
     <div class="lead-form__actions">
@@ -219,7 +211,9 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     gap: 1.25rem;
   }
   .lead-form__step[hidden],
-  .lead-form__summary[hidden] {
+  .lead-form__summary[hidden],
+  .lead-form__send-error[hidden],
+  .field[hidden] {
     display: none;
   }
   .lead-form__summary {
@@ -307,6 +301,18 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
   .field__error:empty {
     display: none;
   }
+  .field__msgs {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+  }
+  .field__msgs:not(:has(:not(:empty))) {
+    display: none;
+  }
+  /* The error message replaces the hint, so the field does not grow twice. */
+  .field__msgs:has(.field__error:not(:empty)) .field__hint {
+    display: none;
+  }
   .input-affix {
     position: relative;
   }
@@ -326,24 +332,31 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     grid-template-columns: 1fr;
     gap: 0.6rem;
   }
-  /* Two columns once the form is wide enough; an odd last choice spans the row. */
+  /* Two columns once the form is wide enough; an odd last choice spans the row.
+     Side-by-side fields share rows (label / control / hint and error) through
+     subgrid, so the inputs stay level when one label wraps and the other does not. */
   @container lead-form (min-width: 400px) {
     .field-row,
     .choice-grid {
       grid-template-columns: 1fr 1fr;
     }
-    .field-row--address > :last-child,
     .choice-grid > .choice:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
-  }
-  /* Postcode, city and country on one line. */
-  @container lead-form (min-width: 500px) {
-    .field-row--address {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    .field-row {
+      grid-template-rows: auto auto auto;
+      row-gap: 0;
     }
-    .field-row--address > :last-child {
-      grid-column: auto;
+    .field-row > .field {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 0.4rem;
+    }
+    .field-row > .field > label {
+      align-self: end;
+    }
+    .field-row .field__msgs:not(:has(:not(:empty))) {
+      display: grid;
     }
   }
   .choice {
@@ -401,7 +414,7 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
   [aria-invalid='true'] .choice__box {
     border-color: var(--error);
   }
-  .consent {
+  .ack {
     display: flex;
     gap: 0.75rem;
     align-items: flex-start;
@@ -409,12 +422,57 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     line-height: 1.5;
     cursor: pointer;
   }
-  .consent input {
+  .ack input {
     flex: none;
     width: 22px;
     height: 22px;
     margin: 0.1rem 0 0;
     accent-color: var(--petrol);
+  }
+  .lead-form__send-error {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    padding: 1rem 1.1rem;
+    border: 1.5px solid var(--error);
+    border-radius: var(--radius-sm);
+    background: #fbeae6;
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+  .lead-form__send-error:focus {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .lead-form__send-error-text {
+    margin: 0;
+    color: var(--error);
+    font-weight: 700;
+  }
+  .lead-form__send-error-text a {
+    color: inherit;
+    white-space: nowrap;
+  }
+  .lead-form__mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+    border: 1.5px solid var(--petrol);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--petrol);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .lead-form__mail:hover {
+    background: var(--petrol-50);
+  }
+  .lead-form__mail-hint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--stone);
   }
   .lead-form__actions {
     display: flex;
