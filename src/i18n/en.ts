@@ -1,5 +1,5 @@
 // English copy. nl.ts must match this shape exactly (enforced by the Dict type).
-// All company data, figures, names and reviews are fictional test data.
+// All company data, figures and names are fictional test data.
 
 const en = {
   meta: {
@@ -31,7 +31,7 @@ const en = {
     legal: 'Legal',
     privacy: 'Privacy policy',
     imprint: 'Imprint',
-    demo: 'Huurbaken is a fictional company. This website is a demo: all names, figures and contact details are test data.',
+    demo: 'Huurbaken is a fictional company. This website is a demo, and all names, figures and contact details are test data.',
     rights: 'All rights reserved.',
   },
   company: {
@@ -147,7 +147,7 @@ const en = {
     example: {
       label: 'Worked example (test data)',
       title: 'How an offer adds up',
-      intro: 'A tenement built in 1908 in Duisburg-Neudorf, eight flats, every one of them let. The figures are invented. The method is the one we use on every building.',
+      intro: 'A tenement in Duisburg-Neudorf, built in 1908, with eight flats that are all let. The figures are invented. The method is the one we use on every building.',
       facts: [
         { k: 'Built', v: '1908' },
         { k: 'Flats', v: '8, together 820\u00a0m²' },
@@ -189,7 +189,7 @@ const en = {
     },
     problem: {
       title: 'Why a let building is hard to sell the usual way',
-      text: 'Most buyers want to live in what they buy. With tenants in place you reach fewer of them, the price drops, and strangers walk through someone else’s home. We only buy let property, so to us the rent is income rather than an obstacle.',
+      text: 'Most buyers want to live in what they buy. With tenants in place you reach fewer of them, the price drops, and strangers walk through someone else’s home. We only buy let property.',
       them: 'Through an agent',
       us: 'Selling to Huurbaken',
       rows: [
@@ -202,7 +202,7 @@ const en = {
       ],
     },
     buyTitle: 'From one flat to a whole block',
-    buyText: 'We buy anywhere in North Rhine-Westphalia and the neighbouring regions, and in the Dutch border provinces. Older buildings that need work are welcome.',
+    buyText: 'Across North Rhine-Westphalia, its neighbouring states and the Dutch border provinces.',
     buy: [
       { title: 'Houses', text: 'Detached, semi-detached and terraced houses with a sitting tenant.' },
       { title: 'Flats', text: 'One flat or several in the same building. You do not need to own the rest.' },

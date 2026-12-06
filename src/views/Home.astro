@@ -663,6 +663,12 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
       font-size: 1.3rem;
     }
   }
+  /* On small phones the hero photo would be a thin strip below the form; the quick form leads instead. */
+  @media (max-width: 480px) {
+    .hero__media {
+      display: none;
+    }
+  }
   @media (max-width: 400px) {
     .receipt {
       padding-inline: 1rem;

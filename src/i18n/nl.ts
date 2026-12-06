@@ -1,5 +1,5 @@
 // Nederlandse teksten. Moet exact dezelfde vorm hebben als en.ts (afgedwongen via Dict).
-// Alle bedrijfsgegevens, cijfers, namen en reviews zijn fictieve testdata.
+// Alle bedrijfsgegevens, cijfers en namen zijn fictieve testdata.
 import type { Dict } from './en';
 
 const nl: Dict = {
@@ -32,7 +32,7 @@ const nl: Dict = {
     legal: 'Juridisch',
     privacy: 'Privacyverklaring',
     imprint: 'Impressum',
-    demo: 'Huurbaken is een fictief bedrijf. Deze website is een demo: alle namen, cijfers en contactgegevens zijn testdata.',
+    demo: 'Huurbaken is een fictief bedrijf. Deze website is een demo; alle namen, cijfers en contactgegevens zijn testdata.',
     rights: 'Alle rechten voorbehouden.',
   },
   company: {
@@ -148,7 +148,7 @@ const nl: Dict = {
     example: {
       label: 'Rekenvoorbeeld (testdata)',
       title: 'Zo komt een bod tot stand',
-      intro: 'Een vooroorlogs pand uit 1908 in Duisburg-Neudorf, met acht woningen die allemaal verhuurd zijn. De bedragen zijn verzonnen, de rekenmethode is dezelfde die we bij elk pand gebruiken.',
+      intro: 'Een pand uit 1908 in Duisburg-Neudorf, met acht woningen die allemaal verhuurd zijn. De bedragen zijn verzonnen, de rekenmethode gebruiken we bij elk pand.',
       facts: [
         { k: 'Bouwjaar', v: '1908' },
         { k: 'Woningen', v: '8, samen 820\u00a0m²' },
@@ -190,7 +190,7 @@ const nl: Dict = {
     },
     problem: {
       title: 'Waarom een verhuurd pand via een makelaar lastig verkoopt',
-      text: 'De meeste kopers willen er zelf gaan wonen. Met huurders erin vindt u er minder, zakt de prijs en lopen er vreemden door het huis van een ander. Wij kopen alleen verhuurd vastgoed. Voor ons is de huur dus gewoon inkomen, geen obstakel.',
+      text: 'De meeste kopers willen er zelf gaan wonen. Met huurders erin vindt u er minder, zakt de prijs en lopen er vreemden door het huis van een ander. Wij kopen alleen verhuurd vastgoed.',
       them: 'Via een makelaar',
       us: 'Aan Huurbaken',
       rows: [
@@ -203,7 +203,7 @@ const nl: Dict = {
       ],
     },
     buyTitle: 'Van één appartement tot een heel complex',
-    buyText: 'We kopen in heel Noordrijn-Westfalen en de aangrenzende deelstaten, en in de Nederlandse grensprovincies. Oudere panden die onderhoud nodig hebben, zijn ook welkom.',
+    buyText: 'In heel Noordrijn-Westfalen, de aangrenzende deelstaten en de Nederlandse grensprovincies.',
     buy: [
       { title: 'Huizen', text: 'Vrijstaande huizen, twee-onder-een-kappers en rijtjeshuizen met een zittende huurder.' },
       { title: 'Appartementen', text: 'Eén appartement of meerdere in hetzelfde gebouw. De rest van het gebouw hoeft niet van u te zijn.' },
@@ -239,7 +239,7 @@ const nl: Dict = {
 
   how: {
     title: 'Werkwijze',
-    description: 'Zo koopt Huurbaken uw verhuurde pand: van het eerste gesprek tot de betaling via de notaris, meestal in 4 tot 8 weken.',
+    description: 'Zo koopt Huurbaken uw verhuurde pand, van het eerste gesprek tot de betaling via de notaris. Meestal duurt dat 4 tot 8 weken.',
     h1: 'Wat er gebeurt, en wanneer',
     lead: 'De meeste verkopen duren 4 tot 8 weken, van het eerste gesprek tot het geld op uw rekening. Dit gebeurt er in die tijd, en dit hebben we van u nodig.',
     steps: [
