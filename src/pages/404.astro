@@ -1,5 +1,8 @@
 ---
 // One bilingual 404 (GitHub Pages serves a single 404.html for every path).
+// Dutch comes first by default. Under /en/ a small inline script puts the
+// English block first (heading levels and the primary button follow) and
+// sets <html lang="en">; without JS the Dutch-first page is still correct.
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import { t, href } from '../i18n';
@@ -9,13 +12,13 @@ const en = t('en').notFound;
 ---
 <Layout lang="nl" route="home" title={`${nl.title} · ${en.title} | Huurbaken`} notFound>
   <section class="nf">
-    <div class="container nf__grid">
+    <div class="container nf__grid" data-nf>
       <div lang="nl">
         <p class="eyebrow">404</p>
         <h1>{nl.h1}</h1>
         <p class="lead">{nl.text}</p>
         <div class="nf__actions">
-          <a class="btn" href={href('nl', 'home')}>{nl.home}<Icon name="arrow" /></a>
+          <a class="btn" href={href('nl', 'home')} data-nf-home>{nl.home}<Icon name="arrow" /></a>
           <a class="link-arrow" href={href('nl', 'sell')}>{cta.nl}<Icon name="arrow" /></a>
         </div>
       </div>
@@ -24,12 +27,40 @@ const en = t('en').notFound;
         <h2>{en.h1}</h2>
         <p class="lead">{en.text}</p>
         <div class="nf__actions">
-          <a class="btn btn--ghost" href={href('en', 'home')}>{en.home}<Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href={href('en', 'home')} data-nf-home>{en.home}<Icon name="arrow" /></a>
           <a class="link-arrow" href={href('en', 'sell')}>{cta.en}<Icon name="arrow" /></a>
         </div>
       </div>
     </div>
   </section>
+  <script is:inline define:vars={{ enTitle: `${en.title} · ${nl.title} | Huurbaken` }}>
+    if (/\/en\//.test(location.pathname)) {
+      const grid = document.querySelector('[data-nf]');
+      const [nlBlock, enBlock] = grid.children;
+      grid.prepend(enBlock);
+      // Swap the h1/h2 and the button styles, so the first block leads.
+      const swap = (block, tag) => {
+        const old = block.querySelector('h1, h2');
+        const el = document.createElement(tag);
+        for (const { name, value } of old.attributes) el.setAttribute(name, value); // keeps the scoped-style attribute
+        el.textContent = old.textContent;
+        old.replaceWith(el);
+      };
+      swap(enBlock, 'h1');
+      swap(nlBlock, 'h2');
+      enBlock.querySelector('[data-nf-home]').className = 'btn';
+      nlBlock.querySelector('[data-nf-home]').className = 'btn btn--ghost';
+      // The footer is parsed after this script.
+      addEventListener('DOMContentLoaded', () => {
+        const legal = document.querySelector('.site-footer nav[lang="en"]');
+        legal?.parentElement.prepend(legal);
+      });
+      document.documentElement.lang = 'en';
+      // The header and skip link stay Dutch on this shared page.
+      document.querySelectorAll('.skip-link, [data-header]').forEach((el) => (el.lang = 'nl'));
+      document.title = enTitle;
+    }
+  </script>
 </Layout>
 <style>
   /* Short page: let the content fill the window so the footer sits at the bottom. */
