@@ -5,8 +5,10 @@
   "private": true,
   "description": "Huurbaken — bilingual (NL/EN) website for a fictional company that buys rented homes and buildings directly from their owners.",
   "scripts": {
+    "predev": "node scripts/copy-brand.mjs",
     "dev": "astro dev",
-    "brand": "node scripts/build-brand.mjs",
+    "brand": "node scripts/build-brand.mjs && node scripts/copy-brand.mjs",
+    "prebuild": "node scripts/copy-brand.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },

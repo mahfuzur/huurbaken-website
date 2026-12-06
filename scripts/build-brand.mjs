@@ -1,15 +1,16 @@
 // Generates the Huurbaken brand kit: logo SVGs (wordmark converted to paths,
 // so the files render identically without the font installed), favicon.svg,
-// favicon.ico, and PNG app icons. Output goes to /brand (the kit) and /public
-// (served by the site). Run: npm run brand
-import { mkdir, writeFile, copyFile } from 'node:fs/promises';
+// favicon.ico, and PNG app icons. Output goes to /brand, the only committed
+// copy; scripts/copy-brand.mjs copies it into /public at dev/build time.
+// Run: npm run brand
+import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import opentype from 'opentype.js';
 import sharp from 'sharp';
 
 const require = createRequire(import.meta.url);
-const root = new URL('..', import.meta.url).pathname;
 
 export const colors = {
   ink: '#0E2A2F',
@@ -97,10 +98,8 @@ const ico = (pngs) => {
 
 const png = (svg, size) => sharp(Buffer.from(svg), { density: 600 }).resize(size, size).png().toBuffer();
 
-const brandDir = `${root}brand/`;
-const publicDir = `${root}public/`;
+const brandDir = fileURLToPath(new URL('../brand/', import.meta.url));
 await mkdir(brandDir, { recursive: true });
-await mkdir(`${publicDir}brand/`, { recursive: true });
 
 for (const [name, svg] of Object.entries(files)) await writeFile(brandDir + name, svg);
 
@@ -119,7 +118,5 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
 await writeFile(brandDir + 'og-image.png', await sharp(Buffer.from(og)).png().toBuffer());
 
 const all = [...Object.keys(files), 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.png'];
-for (const f of all) await copyFile(brandDir + f, `${publicDir}brand/${f}`);
-for (const f of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png']) await copyFile(brandDir + f, publicDir + f);
 
-console.log(`Brand kit written: ${all.length} files (logo ${W}×${H}).`);
+console.log(`Brand kit written to brand/: ${all.length} files (logo ${W}×${H}).`);
