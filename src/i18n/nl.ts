@@ -82,7 +82,7 @@ const nl: Dict = {
     email: 'E-mailadres',
     message: 'Wilt u nog iets kwijt?',
     messagePlaceholder: 'Bijv. onderhoudsplannen, details over huurcontracten, gewenste overdrachtsdatum…',
-    ack: 'Ik heb de {privacy} gelezen.',
+    ack: 'Met dit formulier vraagt u ons om contact met u op te nemen over dit pand. Hoe wij met uw gegevens omgaan, leest u in onze {privacy}.',
     ackLink: 'privacyverklaring',
     next: 'Verder: uw gegevens',
     back: 'Terug',
@@ -100,7 +100,6 @@ const nl: Dict = {
       postcode: 'Vul een Duitse (40213) of Nederlandse (1234 AB) postcode in.',
       units: 'Vul een getal tussen 1 en 999 in.',
       rent: 'Vul een bedrag in euro’s in, of laat het veld leeg.',
-      ack: 'Bevestig dat u de privacyverklaring heeft gelezen.',
       summary: 'Controleer de gemarkeerde velden.',
       network: 'Uw aanvraag is niet verstuurd. Probeer het opnieuw of bel ons op {phone}.',
       mailHint: 'Dit opent uw e-mailprogramma, met uw gegevens al ingevuld.',
@@ -114,7 +113,6 @@ const nl: Dict = {
       intro: 'Beste Huurbaken, het formulier op uw website werkte niet. Daarom stuur ik mijn aanvraag per e-mail.',
       notGiven: 'niet opgegeven',
       perMonth: 'maand',
-      ackValue: 'Gelezen',
       languages: { en: 'Engels', nl: 'Nederlands' },
       countries: { DE: 'Duitsland', NL: 'Nederland' },
       labels: {
@@ -129,7 +127,6 @@ const nl: Dict = {
         phone: 'Telefoon',
         email: 'E-mail',
         message: 'Bericht',
-        ack: 'Privacyverklaring',
         language: 'Taal van de pagina',
         submitted: 'Verstuurd',
       },
@@ -356,7 +353,7 @@ const nl: Dict = {
         h: 'Waarvoor wij ze gebruiken, en op welke grond',
         p: [
           'Wij gebruiken deze gegevens alleen om uw aanvraag te beantwoorden: om contact met u op te nemen, uw pand te beoordelen en een bod voor te bereiden. De rechtsgrond is art. 6 lid 1 sub b AVG, omdat u ons vraagt deze stappen te zetten voordat er mogelijk een overeenkomst komt.',
-          'Met het vinkje in het formulier bevestigt u dat u deze verklaring heeft gelezen. Het is geen verzoek om toestemming. Wij verkopen uw gegevens niet en gebruiken ze niet voor reclame.',
+          'Met het versturen van het formulier vraagt u ons om contact op te nemen. Daarom vragen wij geen toestemming. Wij verkopen uw gegevens niet en gebruiken ze niet voor reclame.',
         ],
       },
       {

@@ -19,7 +19,6 @@ interface MailDict {
   intro: string;
   notGiven: string;
   perMonth: string;
-  ackValue: string;
   languages: Record<string, string>;
   countries: Record<string, string>;
   labels: Record<string, string>;
@@ -89,11 +88,10 @@ const rules: Record<string, Validator> = {
     const v = val(f, 'phone');
     return !v ? m.required : PHONE.test(v) && v.replace(/\D/g, '').length >= 7 ? '' : m.phone;
   },
-  ack: (f, m) => (field(f, 'ack')?.checked ? '' : m.ack),
 };
 
 const stepFields = (form: HTMLFormElement, step: number) =>
-  step === 1 ? ['type', 'postcode', 'units', 'rent'] : ['name', contactPref(form), 'ack'];
+  step === 1 ? ['type', 'postcode', 'units', 'rent'] : ['name', contactPref(form)];
 
 /** HB-YYYYMMDD-XXXX, the format the thank-you page accepts. */
 function makeRef(): string {
@@ -140,7 +138,7 @@ function describeLead(form: HTMLFormElement, ref: string, lang: string, d: MailD
     [pref === 'email' ? L.email : L.phone, val(form, pref)],
   ];
   if (val(form, 'message')) rows.push([L.message, val(form, 'message')]);
-  rows.push([L.ack, d.ackValue], [L.language, `${d.languages[lang]} (${lang})`]);
+  rows.push([L.language, `${d.languages[lang]} (${lang})`]);
   return rows;
 }
 

@@ -43,7 +43,7 @@ Bilingual (Dutch / English) website for **Huurbaken**, a fictional German compan
 
 ### The lead form
 
-- **Five required fields over two short steps.** Step 1 is the property: type, postcode and number of units, plus optional rent and timing. Step 2 is you: name, and phone *or* email depending on how you want to be contacted, plus an acknowledgement of the privacy policy. The country follows from the postcode format (German `40213`, Dutch `1234 AB`).
+- **Five required fields over two short steps.** Step 1 is the property: type, postcode and number of units, plus optional rent and timing. Step 2 is you: name, and phone *or* email depending on how you want to be contacted. There is no consent checkbox: sending the form is the request to be contacted, and a line above the button links to the privacy policy. The country follows from the postcode format (German `40213`, Dutch `1234 AB`).
 - The **hero quick form** carries what the visitor chose (property type, postcode or both) into the full form. Nothing is preselected, and empty fields stay out of the URL.
 - The **rent** is read in the page's number format: `1,250.50` on the English page, `1.250,50` on the Dutch one.
 - **Validation in both languages:** errors are tied to their fields (`aria-describedby`), focus moves to the first problem, and errors never shift the layout under the pointer.
