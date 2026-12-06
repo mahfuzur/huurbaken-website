@@ -1,8 +1,21 @@
 ---
-// Responsive stock photo from /public/images (800w + 1600w WebP, Unsplash licence).
+// Responsive photo from /public/images (800w + 1600w WebP, Unsplash License; credits in public/images/CREDITS.md).
+// width/height are read from the 1600w file at build time, so the browser reserves the
+// photo's real aspect ratio instead of a hard-coded 3:2 (several photos are portrait).
+import sharp from 'sharp';
+import path from 'node:path';
 import { asset } from '../i18n';
 interface Props { name: string; alt: string; sizes?: string; eager?: boolean; class?: string }
 const { name, alt, sizes = '(min-width: 960px) 50vw, 100vw', eager = false, class: cls } = Astro.props;
+
+type Dims = { width: number; height: number };
+const g = globalThis as typeof globalThis & { __pictureDims?: Map<string, Promise<Dims>> };
+const cache = (g.__pictureDims ??= new Map());
+if (!cache.has(name)) {
+  const file = path.join(process.cwd(), 'public', 'images', `${name}-1600.webp`);
+  cache.set(name, sharp(file).metadata().then((m) => ({ width: m.width ?? 1600, height: m.height ?? 1067 })));
+}
+const { width, height } = await cache.get(name)!;
 ---
 <img
   class={cls}
@@ -10,8 +23,8 @@ const { name, alt, sizes = '(min-width: 960px) 50vw, 100vw', eager = false, clas
   srcset={`${asset(`images/${name}-800.webp`)} 800w, ${asset(`images/${name}-1600.webp`)} 1600w`}
   sizes={sizes}
   alt={alt}
-  width="1600"
-  height="1067"
+  width={width}
+  height={height}
   loading={eager ? 'eager' : 'lazy'}
   fetchpriority={eager ? 'high' : undefined}
   decoding="async"
