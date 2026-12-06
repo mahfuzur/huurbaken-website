@@ -1,0 +1,26 @@
+{
+  "name": "huurbaken-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Huurbaken — bilingual (NL/EN) website for a fictional company that buys rented homes and buildings directly from their owners.",
+  "scripts": {
+    "dev": "astro dev",
+    "brand": "node scripts/build-brand.mjs",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "devDependencies": {
+    "@fontsource/fraunces": "^5.3.0",
+    "opentype.js": "^2.0.0",
+    "sharp": "^0.35.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "astro": "^7.4.14"
+  },
+  "engines": {
+    "node": ">=22.23"
+  }
+}

@@ -1,0 +1,45 @@
+---
+// Inline version of brand/huurbaken-logo.svg: the mark plus a live-text wordmark
+// in the site's display font (the brand files carry the outlined version).
+interface Props { inverse?: boolean }
+const { inverse = false } = Astro.props;
+---
+<span class:list={['logo', { 'logo--inverse': inverse }]}>
+  <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    {!inverse && <rect width="64" height="64" rx="15" fill="#1F5C63" />}
+    <path d="M13 31 32 14.5 51 31" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M20 26.5V50M44 26.5V50M20 39H44" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="32" cy="28.5" r="4.6" fill="#E8A33D" />
+  </svg>
+  <span class="logo__word">huurbaken</span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+  }
+  .logo__mark {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+  .logo--inverse .logo__mark {
+    background: rgb(255 253 248 / 0.08);
+    border-radius: 10px;
+  }
+  .logo__word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variation-settings: 'opsz' 72, 'SOFT' 50;
+    padding-bottom: 0.08em;
+  }
+  .logo--inverse {
+    color: var(--paper);
+  }
+</style>

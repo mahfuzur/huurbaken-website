@@ -1,0 +1,86 @@
+---
+import Icon from '../components/Icon.astro';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const th = d.thanks;
+---
+<section class="thanks">
+  <div class="container">
+    <div class="thanks__card card">
+      <span class="thanks__icon"><Icon name="tick" size={34} /></span>
+      <h1>{th.h1}</h1>
+      <p class="lead">{th.lead}</p>
+      <p class="thanks__ref" data-ref-wrap hidden>{th.refLabel}: <strong data-ref></strong></p>
+      <h2>{th.nextTitle}</h2>
+      <ol class="thanks__next">
+        {th.next.map((n) => <li>{n}</li>)}
+      </ol>
+      <div class="thanks__actions">
+        <a class="btn btn--petrol" href={href(lang, 'home')}>{th.back}</a>
+        <a class="btn btn--ghost" href={href(lang, 'faq')}>{th.faq}</a>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const ref = new URLSearchParams(location.search).get('ref');
+  if (ref && /^HB-\d{8}-[A-Z0-9]{4}$/.test(ref)) {
+    document.querySelector('[data-ref]')!.textContent = ref;
+    (document.querySelector('[data-ref-wrap]') as HTMLElement).hidden = false;
+  }
+</script>
+<style>
+  .thanks {
+    background: var(--sand);
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+  .thanks__card {
+    max-width: 720px;
+    margin-inline: auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: clamp(1.75rem, 5vw, 3.25rem);
+  }
+  .thanks__icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 1.5rem;
+    border-radius: 50%;
+    background: var(--petrol);
+    color: var(--paper);
+    box-shadow: 0 0 0 10px var(--petrol-50);
+  }
+  .thanks h1 {
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+  }
+  .thanks h2 {
+    font-size: 1.3rem;
+    margin-top: 2rem;
+  }
+  .thanks__ref {
+    display: inline-block;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--amber-100);
+    font-size: 0.95rem;
+  }
+  .thanks__ref[hidden] {
+    display: none;
+  }
+  .thanks__next {
+    padding-left: 1.25rem;
+    color: var(--stone);
+    display: grid;
+    gap: 0.4rem;
+  }
+  .thanks__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

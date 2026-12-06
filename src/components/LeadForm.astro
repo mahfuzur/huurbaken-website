@@ -1,0 +1,433 @@
+---
+import Icon from './Icon.astro';
+import { t, fmt, href, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const f = d.form;
+const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const msgs = { ...f.errors, network: fmt(f.errors.network, { phone: d.company.phone }), sending: f.sending, submit: f.submit };
+const consentParts = f.consent.split('{privacy}');
+const types = Object.entries(f.types);
+const occupancies = Object.entries(f.occupancies);
+---
+<form
+  class="lead-form card"
+  novalidate
+  data-lead-form
+  data-lang={lang}
+  data-key={key}
+  data-thanks={href(lang, 'thanks')}
+  data-msgs={JSON.stringify(msgs)}
+>
+  <div class="lead-form__progress" aria-hidden="true"><span data-progress></span></div>
+  <p class="lead-form__step-label" data-step-label data-template={f.stepOf} aria-live="polite">
+    {fmt(f.stepOf, { n: 1, total: 2 })} · {f.step1}
+  </p>
+
+  <div class="lead-form__summary" role="alert" data-summary hidden></div>
+
+  <!-- Honeypot: humans never see or fill this. -->
+  <div class="hp" aria-hidden="true">
+    <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <fieldset class="lead-form__step" data-step="1" data-title={f.step1}>
+    <legend class="visually-hidden">{f.step1}</legend>
+
+    <div class="field" data-field="type">
+      <span class="field__label" id="lbl-type">{f.type}</span>
+      <div class="choice-grid" role="radiogroup" aria-labelledby="lbl-type" aria-describedby="err-type">
+        {types.map(([value, label]) => (
+          <label class="choice">
+            <input type="radio" name="type" value={value} required />
+            <span class="choice__box"><Icon name="tick" size={16} class="choice__tick" />{label}</span>
+          </label>
+        ))}
+      </div>
+      <p class="field__error" id="err-type"></p>
+    </div>
+
+    <div class="field-row field-row--street">
+      <div class="field" data-field="street">
+        <label for="f-street">{f.street}</label>
+        <input id="f-street" name="street" type="text" autocomplete="street-address" required aria-describedby="err-street" />
+        <p class="field__error" id="err-street"></p>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field" data-field="postcode">
+        <label for="f-postcode">{f.postcode}</label>
+        <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" required aria-describedby="err-postcode" />
+        <p class="field__error" id="err-postcode"></p>
+      </div>
+      <div class="field" data-field="city">
+        <label for="f-city">{f.city}</label>
+        <input id="f-city" name="city" type="text" autocomplete="address-level2" required aria-describedby="err-city" />
+        <p class="field__error" id="err-city"></p>
+      </div>
+      <div class="field" data-field="country">
+        <label for="f-country">{f.country}</label>
+        <select id="f-country" name="country" autocomplete="country" required aria-describedby="err-country">
+          <option value="DE" selected={lang === 'en'}>{f.countries.DE}</option>
+          <option value="NL" selected={lang === 'nl'}>{f.countries.NL}</option>
+          <option value="other">{f.countries.other}</option>
+        </select>
+        <p class="field__error" id="err-country"></p>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field" data-field="units">
+        <label for="f-units">{f.units}</label>
+        <input id="f-units" name="units" type="number" inputmode="numeric" min="1" max="999" value="1" required aria-describedby="hint-units err-units" />
+        <p class="field__hint" id="hint-units">{f.unitsHint}</p>
+        <p class="field__error" id="err-units"></p>
+      </div>
+      <div class="field" data-field="rent">
+        <label for="f-rent">{f.rent}</label>
+        <div class="input-affix">
+          <span aria-hidden="true">€</span>
+          <input id="f-rent" name="rent" type="text" inputmode="decimal" aria-describedby="hint-rent err-rent" />
+        </div>
+        <p class="field__hint" id="hint-rent">{f.rentHint}</p>
+        <p class="field__error" id="err-rent"></p>
+      </div>
+    </div>
+
+    <div class="field" data-field="occupancy">
+      <span class="field__label" id="lbl-occ">{f.occupancy}</span>
+      <div class="choice-grid choice-grid--3" role="radiogroup" aria-labelledby="lbl-occ" aria-describedby="err-occupancy">
+        {occupancies.map(([value, label]) => (
+          <label class="choice">
+            <input type="radio" name="occupancy" value={value} required />
+            <span class="choice__box"><Icon name="tick" size={16} class="choice__tick" />{label}</span>
+          </label>
+        ))}
+      </div>
+      <p class="field__error" id="err-occupancy"></p>
+    </div>
+
+    <div class="field" data-field="timing">
+      <label for="f-timing">{f.timing}</label>
+      <select id="f-timing" name="timing" required aria-describedby="err-timing">
+        <option value="" selected disabled>—</option>
+        {Object.entries(f.timings).map(([value, label]) => <option value={value}>{label}</option>)}
+      </select>
+      <p class="field__error" id="err-timing"></p>
+    </div>
+
+    <button type="button" class="btn btn--block" data-next>{f.next}<Icon name="arrow" /></button>
+  </fieldset>
+
+  <fieldset class="lead-form__step" data-step="2" data-title={f.step2} hidden>
+    <legend class="visually-hidden">{f.step2}</legend>
+
+    <div class="field" data-field="name">
+      <label for="f-name">{f.name}</label>
+      <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name" />
+      <p class="field__error" id="err-name"></p>
+    </div>
+    <div class="field-row">
+      <div class="field" data-field="email">
+        <label for="f-email">{f.email}</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email" />
+        <p class="field__error" id="err-email"></p>
+      </div>
+      <div class="field" data-field="phone">
+        <label for="f-phone">{f.phone}</label>
+        <input id="f-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="err-phone" />
+        <p class="field__error" id="err-phone"></p>
+      </div>
+    </div>
+
+    <div class="field" data-field="contactPref">
+      <span class="field__label" id="lbl-pref">{f.contactPref}</span>
+      <div class="choice-grid choice-grid--2" role="radiogroup" aria-labelledby="lbl-pref">
+        {Object.entries(f.contactPrefs).map(([value, label], i) => (
+          <label class="choice">
+            <input type="radio" name="contactPref" value={value} checked={i === 0} />
+            <span class="choice__box"><Icon name="tick" size={16} class="choice__tick" />{label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    <div class="field" data-field="message">
+      <label for="f-message">{f.message}</label>
+      <textarea id="f-message" name="message" rows="3" placeholder={f.messagePlaceholder}></textarea>
+    </div>
+
+    <div class="field" data-field="consent">
+      <label class="consent">
+        <input type="checkbox" name="consent" required aria-describedby="err-consent" />
+        <span>{consentParts[0]}<a href={href(lang, 'privacy')} target="_blank">{f.consentLink}</a>{consentParts[1]}</span>
+      </label>
+      <p class="field__error" id="err-consent"></p>
+    </div>
+
+    <div class="lead-form__actions">
+      <button type="button" class="btn btn--ghost" data-back><Icon name="arrow-left" />{f.back}</button>
+      <button type="submit" class="btn btn--petrol" data-submit><span data-submit-label>{f.submit}</span><Icon name="arrow" /></button>
+    </div>
+  </fieldset>
+
+  <p class="lead-form__secure"><Icon name="lock" size={16} />{f.secure}</p>
+  {!key && <p class="lead-form__demo">{f.demoNote}</p>}
+</form>
+
+<script>
+  import { initLeadForm } from '../scripts/lead-form';
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach(initLeadForm);
+</script>
+
+<style>
+  .lead-form {
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.4rem, 3.5vw, 2.4rem);
+  }
+  .lead-form__progress {
+    height: 6px;
+    background: var(--sand);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.9rem;
+  }
+  .lead-form__progress span {
+    display: block;
+    height: 100%;
+    width: 50%;
+    background: var(--amber);
+    border-radius: inherit;
+    transition: width 0.3s ease;
+  }
+  .lead-form__step-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--stone);
+    margin-bottom: 1.4rem;
+  }
+  .lead-form__step {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .lead-form__step[hidden],
+  .lead-form__summary[hidden] {
+    display: none;
+  }
+  .lead-form__summary {
+    background: #fbeae6;
+    color: var(--error);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 1.25rem;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+    align-content: start;
+  }
+  .field > label,
+  .field__label {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1.25rem;
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  input[type='number'],
+  select,
+  textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: #c4b9a5;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--petrol);
+    box-shadow: 0 0 0 4px rgb(31 92 99 / 0.15);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--error) !important;
+  }
+  .field__hint {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--stone);
+  }
+  .field__error {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--error);
+  }
+  .field__error:empty {
+    display: none;
+  }
+  .input-affix {
+    position: relative;
+  }
+  .input-affix span {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--stone);
+    font-weight: 700;
+  }
+  .input-affix input {
+    padding-left: 2rem;
+  }
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.6rem;
+  }
+  .choice-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .choice {
+    position: relative;
+    cursor: pointer;
+  }
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .choice__box {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 50px;
+    height: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .choice__box :global(.choice__tick) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    padding: 2px;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    color: transparent;
+    transition: all 0.15s ease;
+  }
+  .choice:hover .choice__box {
+    border-color: #c4b9a5;
+  }
+  .choice input:checked + .choice__box {
+    border-color: var(--petrol);
+    background: var(--petrol-50);
+  }
+  .choice input:checked + .choice__box :global(.choice__tick) {
+    background: var(--petrol);
+    border-color: var(--petrol);
+    color: #fff;
+  }
+  .choice input:focus-visible + .choice__box {
+    outline: 3px solid var(--amber);
+    outline-offset: 2px;
+  }
+  [aria-invalid='true'] .choice__box {
+    border-color: var(--error);
+  }
+  .consent {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.925rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .consent input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0.1rem 0 0;
+    accent-color: var(--petrol);
+  }
+  .lead-form__actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .lead-form__actions [data-submit] {
+    flex: 1;
+  }
+  .lead-form__secure {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 1.4rem 0 0;
+    font-size: 0.85rem;
+    color: var(--stone);
+  }
+  .lead-form__secure :global(svg) {
+    flex: none;
+    color: var(--petrol);
+  }
+  .lead-form__demo {
+    margin: 0.75rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: var(--amber-100);
+    font-size: 0.825rem;
+  }
+  @media (max-width: 520px) {
+    .choice-grid--2 {
+      grid-template-columns: 1fr;
+    }
+    .lead-form__actions {
+      flex-direction: column-reverse;
+    }
+  }
+</style>

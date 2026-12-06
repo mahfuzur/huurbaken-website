@@ -1,0 +1,177 @@
+---
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const s = d.sell;
+---
+<section class="sell">
+  <div class="container sell__grid">
+    <div class="sell__main">
+      <p class="eyebrow">{s.eyebrow}</p>
+      <h1>{s.h1}</h1>
+      <p class="lead">{s.lead}</p>
+      <ul class="sell__trust">
+        {s.trust.map((x) => <li><Icon name="tick" size={16} />{x}</li>)}
+      </ul>
+      <LeadForm lang={lang} />
+    </div>
+    <aside class="sell__aside">
+      <div class="card">
+        <h2>{s.nextTitle}</h2>
+        <ol class="sell__next">
+          {s.next.map((n, i) => <li><span>{i + 1}</span>{n}</li>)}
+        </ol>
+      </div>
+      <div class="card sell__advisor">
+        <span class="sell__avatar" aria-hidden="true">LH</span>
+        <div>
+          <p class="sell__advisor-label">{s.advisorLabel}</p>
+          <p class="sell__advisor-name">{s.advisorName}</p>
+          <p class="sell__advisor-role">{s.advisorRole}</p>
+        </div>
+        <div class="sell__advisor-links">
+          <a href={`tel:${d.company.phoneHref}`}><Icon name="phone" size={16} />{d.company.phone}</a>
+          <a href={`mailto:${d.company.email}`}><Icon name="mail" size={16} />{d.company.email}</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .sell {
+    background: linear-gradient(180deg, var(--sand) 0, var(--sand) 340px, var(--paper) 340px);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) var(--section);
+  }
+  .sell__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  .sell h1 {
+    font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+    max-width: 18ch;
+  }
+  .sell__trust {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-weight: 700;
+    font-size: 0.925rem;
+  }
+  .sell__trust li {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .sell__trust :global(svg) {
+    color: var(--petrol);
+  }
+  .sell__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1.25rem;
+    margin-top: clamp(0rem, 12vw, 13rem);
+  }
+  .sell__aside h2 {
+    font-size: 1.35rem;
+  }
+  .sell__next {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+    font-size: 0.95rem;
+  }
+  .sell__next li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .sell__next span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--amber-100);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+  .sell__advisor {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 1rem;
+    align-items: center;
+  }
+  .sell__advisor-links {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .sell__advisor p {
+    margin: 0;
+  }
+  .sell__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--petrol);
+    color: var(--paper);
+    font-weight: 800;
+  }
+  .sell__advisor-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+  .sell__advisor-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+  .sell__advisor-role {
+    font-size: 0.875rem;
+    color: var(--stone);
+  }
+  .sell__advisor a {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  @media (max-width: 1000px) {
+    .sell__grid {
+      grid-template-columns: 1fr;
+    }
+    .sell__aside {
+      position: static;
+      margin-top: 0;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .sell__aside {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

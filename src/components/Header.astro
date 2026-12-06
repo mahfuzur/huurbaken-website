@@ -1,0 +1,258 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { t, href, langs, type Lang, type RouteKey } from '../i18n';
+
+interface Props { lang: Lang; route: RouteKey }
+const { lang, route } = Astro.props;
+const d = t(lang);
+const nav: { key: RouteKey; label: string }[] = [
+  { key: 'how', label: d.nav.how },
+  { key: 'about', label: d.nav.about },
+  { key: 'faq', label: d.nav.faq },
+  { key: 'contact', label: d.nav.contact },
+];
+const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
+---
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="site-header__logo" href={href(lang, 'home')} aria-label={d.a11y.home}>
+      <Logo />
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
+      <ul class="site-nav__list">
+        {nav.map((item) => (
+          <li>
+            <a href={href(lang, item.key)} aria-current={route === item.key ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn site-nav__cta-mobile" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
+    </nav>
+
+    <div class="site-header__actions">
+      <div class="lang-switch" role="group" aria-label={d.a11y.language}>
+        {langs.map((l) => (
+          l === lang ? (
+            <span class="lang-switch__item is-active" aria-current="true" title={names[l]}>{l.toUpperCase()}</span>
+          ) : (
+            <a class="lang-switch__item" href={href(l, route)} hreflang={l} lang={l} title={names[l]} data-lang-link={l}>
+              <span class="visually-hidden">{names[l]}: </span>{l.toUpperCase()}
+            </a>
+          )
+        ))}
+      </div>
+      <a class="btn site-header__cta" href={href(lang, 'sell')}>{d.nav.cta}</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle
+        data-label-open={d.a11y.menu} data-label-close={d.a11y.close}>
+        <span class="menu-toggle__open"><Icon name="menu" /></span>
+        <span class="menu-toggle__close"><Icon name="close" /></span>
+        <span class="visually-hidden" data-menu-label>{d.a11y.menu}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  const setOpen = (open: boolean) => {
+    if (!header || !toggle) return;
+    header.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  toggle?.addEventListener('click', () => setOpen(!header?.classList.contains('is-open')));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  const onScroll = () => header?.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  // Remember an explicit language choice so the root URL respects it next time.
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) =>
+    a.addEventListener('click', () => { try { localStorage.setItem('hb-lang', a.dataset.langLink ?? ''); } catch {} }),
+  );
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 253 248 / 0.92);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .site-header.is-scrolled {
+    border-bottom-color: var(--line);
+    box-shadow: 0 4px 20px rgb(14 42 47 / 0.05);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: var(--header-h);
+  }
+  .site-header__logo {
+    text-decoration: none;
+    flex: none;
+  }
+  .site-nav {
+    margin-left: auto;
+  }
+  .site-nav__list {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-nav__list a {
+    display: block;
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.975rem;
+    text-decoration: none;
+  }
+  .site-nav__list a:hover {
+    background: var(--sand);
+  }
+  .site-nav__list a[aria-current='page'] {
+    background: var(--petrol-50);
+    color: var(--petrol);
+  }
+  .site-nav__cta-mobile {
+    display: none;
+  }
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lang-switch {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+  }
+  .lang-switch__item {
+    min-width: 40px;
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-decoration: none;
+    color: var(--stone);
+  }
+  a.lang-switch__item:hover {
+    color: var(--ink);
+    background: var(--sand);
+  }
+  .lang-switch__item.is-active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .site-header__cta {
+    min-height: 44px;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.95rem;
+  }
+  .menu-toggle {
+    display: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-toggle__close {
+    display: none;
+  }
+  .is-open .menu-toggle__open {
+    display: none;
+  }
+  .is-open .menu-toggle__close {
+    display: block;
+  }
+  .menu-toggle span {
+    line-height: 0;
+  }
+
+  @media (max-width: 960px) {
+    /* backdrop-filter would make the fixed menu panel position against the header */
+    .site-header.is-open {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--paper);
+    }
+    .menu-toggle {
+      display: grid;
+    }
+    .site-header__cta {
+      display: none;
+    }
+    .site-header__actions {
+      margin-left: auto;
+    }
+    .site-nav {
+      position: fixed;
+      inset: var(--header-h) 0 0 0;
+      margin: 0;
+      padding: 1.5rem var(--gutter) 2rem;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      overflow-y: auto;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+    .is-open .site-nav {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+    .site-nav__list {
+      flex-direction: column;
+      gap: 0;
+    }
+    .site-nav__list a {
+      padding: 1rem 0.25rem;
+      border-radius: 0;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+    .site-nav__list a:hover,
+    .site-nav__list a[aria-current='page'] {
+      background: none;
+    }
+    .site-nav__cta-mobile {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 380px) {
+    .site-header__inner {
+      gap: 0.5rem;
+    }
+    :global(.site-header .logo__word) {
+      font-size: 1.35rem;
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+// Hero quick-start: a plain GET form to the sell page, which prefills from the query.
+import Icon from './Icon.astro';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const f = t(lang).form;
+---
+<form class="quick" method="get" action={href(lang, 'sell')}>
+  <p class="quick__title">{f.quickTitle}</p>
+  <div class="quick__row">
+    <label class="visually-hidden" for="q-type">{f.type}</label>
+    <select id="q-type" name="type">
+      {Object.entries(f.types).map(([v, l]) => <option value={v}>{l}</option>)}
+    </select>
+    <label class="visually-hidden" for="q-postcode">{f.postcode}</label>
+    <input id="q-postcode" name="postcode" type="text" placeholder={f.postcode} autocomplete="postal-code" maxlength="10" />
+    <button class="btn" type="submit">{f.quickCta}<Icon name="arrow" /></button>
+  </div>
+  <p class="quick__note">{f.quickNote}</p>
+</form>
+
+<style>
+  .quick {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem;
+    box-shadow: var(--shadow);
+    max-width: 620px;
+  }
+  .quick__title {
+    font-weight: 800;
+    margin: 0 0 0.75rem 0.25rem;
+  }
+  .quick__row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr auto;
+    gap: 0.5rem;
+  }
+  .quick select,
+  .quick input {
+    min-height: 52px;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font: inherit;
+    font-size: 1rem;
+    background: #fff;
+    color: var(--ink);
+    min-width: 0;
+  }
+  .quick select:focus,
+  .quick input:focus {
+    outline: none;
+    border-color: var(--petrol);
+    box-shadow: 0 0 0 4px rgb(31 92 99 / 0.15);
+  }
+  .quick .btn {
+    border-radius: 12px;
+  }
+  .quick__note {
+    margin: 0.7rem 0 0 0.25rem;
+    font-size: 0.85rem;
+    color: var(--stone);
+  }
+  @media (max-width: 640px) {
+    .quick__row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .quick .btn {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

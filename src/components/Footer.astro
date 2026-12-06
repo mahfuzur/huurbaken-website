@@ -1,0 +1,138 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { t, href, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const c = d.company;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a href={href(lang, 'home')} aria-label={d.a11y.home} class="site-footer__logo"><Logo inverse /></a>
+        <p>{d.footer.tagline}</p>
+        <a class="btn" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
+      </div>
+      <nav aria-label={d.footer.company}>
+        <h2>{d.footer.company}</h2>
+        <ul>
+          <li><a href={href(lang, 'how')}>{d.nav.how}</a></li>
+          <li><a href={href(lang, 'about')}>{d.nav.about}</a></li>
+          <li><a href={href(lang, 'sell')}>{d.sell.title}</a></li>
+        </ul>
+      </nav>
+      <nav aria-label={d.footer.help}>
+        <h2>{d.footer.help}</h2>
+        <ul>
+          <li><a href={href(lang, 'faq')}>{d.nav.faq}</a></li>
+          <li><a href={href(lang, 'contact')}>{d.nav.contact}</a></li>
+          <li><a href={href(lang, 'privacy')}>{d.footer.privacy}</a></li>
+          <li><a href={href(lang, 'imprint')}>{d.footer.imprint}</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>{d.nav.contact}</h2>
+        <ul class="site-footer__contact">
+          <li><Icon name="phone" size={18} /><a href={`tel:${c.phoneHref}`}>{c.phone}</a></li>
+          <li><Icon name="mail" size={18} /><a href={`mailto:${c.email}`}>{c.email}</a></li>
+          <li><Icon name="pin" size={18} /><span>{c.street}<br />{c.city}</span></li>
+          <li><Icon name="clock" size={18} /><span>{c.hours}</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p class="site-footer__demo">{d.footer.demo}</p>
+      <p>© {year} {c.legalName}. {d.footer.rights}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: rgb(255 253 248 / 0.78);
+    padding-block: clamp(3.5rem, 7vw, 5rem) 2rem;
+    font-size: 0.975rem;
+  }
+  .site-footer a {
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .site-footer a:hover {
+    color: var(--amber);
+    text-decoration: underline;
+  }
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1.4fr;
+    gap: 2.5rem;
+  }
+  .site-footer__brand p {
+    max-width: 34ch;
+    margin: 1.25rem 0 1.5rem;
+  }
+  .site-footer .btn,
+  .site-footer .btn:hover {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .site-footer h2 {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1rem;
+  }
+  .site-footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .site-footer__contact li {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+  }
+  .site-footer__contact :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--amber);
+  }
+  .site-footer__bottom {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 253 248 / 0.14);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    font-size: 0.875rem;
+  }
+  .site-footer__bottom p {
+    margin: 0;
+  }
+  .site-footer__demo {
+    max-width: 70ch;
+  }
+  @media (max-width: 900px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

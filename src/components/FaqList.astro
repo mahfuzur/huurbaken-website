@@ -1,0 +1,68 @@
+---
+import Icon from './Icon.astro';
+interface Props { items: { q: string; a: string }[]; schema?: boolean }
+const { items, schema = false } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+};
+---
+<div class="faq">
+  {items.map((item, i) => (
+    <details class="faq__item" open={i === 0}>
+      <summary>
+        <span>{item.q}</span>
+        <Icon name="chevron" class="faq__chev" />
+      </summary>
+      <div class="faq__answer"><p>{item.a}</p></div>
+    </details>
+  ))}
+</div>
+{schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+
+<style>
+  .faq {
+    border-top: 1px solid var(--line);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 0.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    font-size: 1.075rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--petrol);
+  }
+  summary :global(.faq__chev) {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+    border-radius: 50%;
+    background: var(--sand);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+  details[open] summary :global(.faq__chev) {
+    transform: rotate(180deg);
+    background: var(--amber);
+  }
+  .faq__answer {
+    padding: 0 3rem 1.25rem 0.25rem;
+    color: var(--stone);
+  }
+  .faq__answer p {
+    margin: 0;
+  }
+</style>

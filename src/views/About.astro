@@ -1,0 +1,204 @@
+---
+import Icon from '../components/Icon.astro';
+import Picture from '../components/Picture.astro';
+import PageHero from '../components/PageHero.astro';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const a = d.about;
+const initials = (n: string) => {
+  const w = n.split(' ').filter(Boolean);
+  return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
+};
+---
+<PageHero eyebrow={a.eyebrow} title={a.h1} lead={a.lead} />
+
+<section class="section">
+  <div class="container story">
+    <Picture name="canal" alt={a.imageAlt} class="story__img" sizes="(min-width: 900px) 50vw, 100vw" />
+    <div>
+      <h2>{a.storyTitle}</h2>
+      <p class="story__text">{a.story}</p>
+      <div class="values">
+        <h3>{a.valuesTitle}</h3>
+        {a.values.map((v) => (
+          <div class="values__item">
+            <Icon name="check" />
+            <div><strong>{v.title}</strong><p>{v.text}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--ink">
+  <div class="container">
+    <h2 class="numbers__title">{a.numbersTitle}</h2>
+    <dl class="numbers">
+      {d.home.stats.map((s) => (
+        <div><dt>{s.label}</dt><dd>{s.value}</dd></div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>{a.teamTitle}</h2>
+    <ul class="team">
+      {a.team.map((m) => (
+        <li class="team__card">
+          <span class="team__avatar" aria-hidden="true">{initials(m.name)}</span>
+          <strong>{m.name}</strong>
+          <span>{m.role}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="card regions">
+      <Icon name="pin" />
+      <div>
+        <h3>{a.regionsTitle}</h3>
+        <p>{a.regions}</p>
+      </div>
+      <a class="btn" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .story :global(.story__img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-lg) 200px var(--radius-lg) var(--radius-lg);
+  }
+  .story__text {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+    line-height: 1.5;
+    font-variation-settings: 'opsz' 36;
+  }
+  .values {
+    margin-top: 2rem;
+    display: grid;
+    gap: 1.1rem;
+  }
+  .values h3 {
+    margin: 0;
+  }
+  .values__item {
+    display: flex;
+    gap: 0.8rem;
+  }
+  .values__item :global(svg) {
+    flex: none;
+    color: var(--petrol);
+    margin-top: 0.15rem;
+  }
+  .values__item p {
+    margin: 0.2rem 0 0;
+    color: var(--stone);
+  }
+  .numbers__title {
+    color: var(--paper);
+  }
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin: 2rem 0 0;
+  }
+  .numbers div {
+    display: flex;
+    flex-direction: column-reverse;
+    border-top: 2px solid var(--amber);
+    padding-top: 1rem;
+  }
+  .numbers dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
+    color: var(--paper);
+  }
+  .numbers dt {
+    color: rgb(255 253 248 / 0.72);
+  }
+  .team {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 3rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+  .team__card {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--sand);
+  }
+  .team__card span:last-child {
+    color: var(--stone);
+    font-size: 0.925rem;
+  }
+  .team__avatar {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 0.8rem;
+    border-radius: 50%;
+    background: var(--petrol);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+  .regions {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .regions > :global(svg) {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    color: var(--brick);
+  }
+  .regions h3 {
+    margin-bottom: 0.3rem;
+  }
+  .regions p {
+    margin: 0;
+    color: var(--stone);
+  }
+  .regions .btn {
+    flex: none;
+  }
+  @media (max-width: 900px) {
+    .story {
+      grid-template-columns: 1fr;
+    }
+    .story :global(.story__img) {
+      aspect-ratio: 16 / 10;
+    }
+    .numbers,
+    .team {
+      grid-template-columns: 1fr 1fr;
+    }
+    .regions {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

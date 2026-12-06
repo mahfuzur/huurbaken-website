@@ -1,0 +1,57 @@
+---
+import PageHero from '../components/PageHero.astro';
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang; kind: 'privacy' | 'imprint' }
+const { lang, kind } = Astro.props;
+const d = t(lang);
+---
+{kind === 'privacy' ? (
+  <>
+    <PageHero title={d.privacy.h1} lead={d.privacy.updated} />
+    <section class="section">
+      <div class="container prose">
+        {d.privacy.sections.map((s) => (<><h2>{s.h}</h2><p>{s.p}</p></>))}
+      </div>
+    </section>
+  </>
+) : (
+  <>
+    <PageHero title={d.imprint.h1} />
+    <section class="section">
+      <div class="container prose">
+        <dl class="imprint">
+          {d.imprint.rows.map((r) => (<><dt>{r.k}</dt><dd>{r.v}</dd></>))}
+        </dl>
+        <p class="imprint__note">{d.imprint.note}</p>
+      </div>
+    </section>
+  </>
+)}
+<style>
+  .imprint {
+    display: grid;
+    grid-template-columns: minmax(140px, max-content) 1fr;
+    gap: 0.9rem 2rem;
+    margin: 0 0 2rem;
+  }
+  .imprint dt {
+    font-weight: 700;
+  }
+  .imprint dd {
+    margin: 0;
+  }
+  .imprint__note {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    background: var(--amber-100);
+  }
+  @media (max-width: 520px) {
+    .imprint {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+    .imprint dd {
+      margin-bottom: 0.8rem;
+    }
+  }
+</style>

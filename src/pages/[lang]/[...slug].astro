@@ -1,0 +1,47 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Home from '../../views/Home.astro';
+import Sell from '../../views/Sell.astro';
+import How from '../../views/How.astro';
+import About from '../../views/About.astro';
+import Faq from '../../views/Faq.astro';
+import Contact from '../../views/Contact.astro';
+import Legal from '../../views/Legal.astro';
+import Thanks from '../../views/Thanks.astro';
+import { t, langs, routes, type Lang, type RouteKey } from '../../i18n';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) =>
+    (Object.keys(routes) as RouteKey[]).map((key) => ({
+      params: { lang, slug: routes[key][lang] || undefined },
+      props: { lang, route: key },
+    })),
+  );
+}
+
+interface Props { lang: Lang; route: RouteKey }
+const { lang, route } = Astro.props;
+const d = t(lang);
+const meta: Record<RouteKey, { title: string; description: string }> = {
+  home: d.home,
+  sell: d.sell,
+  how: d.how,
+  about: d.about,
+  faq: d.faq,
+  contact: d.contact,
+  privacy: d.privacy,
+  imprint: d.imprint,
+  thanks: d.thanks,
+};
+---
+<Layout lang={lang} route={route} title={meta[route].title} description={meta[route].description} noindex={route === 'thanks'}>
+  {route === 'home' && <Home lang={lang} />}
+  {route === 'sell' && <Sell lang={lang} />}
+  {route === 'how' && <How lang={lang} />}
+  {route === 'about' && <About lang={lang} />}
+  {route === 'faq' && <Faq lang={lang} />}
+  {route === 'contact' && <Contact lang={lang} />}
+  {route === 'privacy' && <Legal lang={lang} kind="privacy" />}
+  {route === 'imprint' && <Legal lang={lang} kind="imprint" />}
+  {route === 'thanks' && <Thanks lang={lang} />}
+</Layout>

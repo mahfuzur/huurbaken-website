@@ -1,0 +1,32 @@
+---
+// Root: send visitors to their language. Saved choice > browser language > Dutch.
+import { href } from '../i18n';
+const nl = href('nl', 'home');
+const en = href('en', 'home');
+---
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Huurbaken</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(nl, Astro.site).href} />
+    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} type="image/svg+xml" />
+    <script is:inline define:vars={{ nl, en }}>
+      let pick = null;
+      try { pick = localStorage.getItem('hb-lang'); } catch {}
+      if (pick !== 'nl' && pick !== 'en') {
+        const prefs = navigator.languages || [navigator.language || ''];
+        const first = prefs.find((l) => /^(nl|en)/i.test(l)) || '';
+        pick = /^en/i.test(first) ? 'en' : 'nl';
+      }
+      location.replace(pick === 'en' ? en : nl);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${nl}`} /></noscript>
+    <style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5EFE4;color:#0E2A2F}a{color:#1F5C63;font-weight:700;margin:0 .5rem}</style>
+  </head>
+  <body>
+    <p><a href={nl} hreflang="nl">Nederlands</a> · <a href={en} hreflang="en">English</a></p>
+  </body>
+</html>

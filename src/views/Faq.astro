@@ -1,0 +1,54 @@
+---
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import FaqList from '../components/FaqList.astro';
+import { t, href, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<PageHero eyebrow={d.faq.eyebrow} title={d.faq.h1} lead={d.faq.lead} />
+<section class="section">
+  <div class="container faq-page">
+    <FaqList items={d.faq.items} schema />
+    <aside class="card faq-page__aside">
+      <h2>{d.home.ctaTitle}</h2>
+      <p>{d.home.ctaText}</p>
+      <a class="btn btn--block" href={href(lang, 'sell')}>{d.home.ctaButton}<Icon name="arrow" /></a>
+      <p class="faq-page__call"><Icon name="phone" size={18} /><a href={`tel:${d.company.phoneHref}`}>{d.company.phone}</a></p>
+    </aside>
+  </div>
+</section>
+<style>
+  .faq-page {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .faq-page__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    background: var(--sand);
+    border: 0;
+  }
+  .faq-page__aside h2 {
+    font-size: 1.5rem;
+  }
+  .faq-page__call {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    margin: 1rem 0 0;
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .faq-page {
+      grid-template-columns: 1fr;
+    }
+    .faq-page__aside {
+      position: static;
+    }
+  }
+</style>
