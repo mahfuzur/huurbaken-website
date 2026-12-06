@@ -53,7 +53,9 @@ const orgLd = {
       <>
         <link rel="canonical" href={canonical} />
         {langs.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, route))} />)}
-        <link rel="alternate" hreflang="x-default" href={abs(asset(''))} />
+        {/* x-default: the home page's is the root language picker; other pages
+            have no neutral version, so theirs is Dutch (matches sitemap.xml). */}
+        <link rel="alternate" hreflang="x-default" href={route === 'home' ? abs(asset('')) : abs(href('nl', route))} />
       </>
     )}
     <link rel="icon" href={asset('favicon.ico')} sizes="32x32" />
