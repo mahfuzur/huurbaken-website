@@ -37,17 +37,19 @@ Bilingual (Dutch / English) website for **Huurbaken**, a fictional German compan
 | Privacy policy, Imprint (Impressum) | `/nl/privacy/`, `/nl/impressum/` | `/en/privacy/`, `/en/imprint/` |
 | Thank-you page (shows the lead's reference number) | `/nl/bedankt/` | `/en/thank-you/` |
 
-**No invented proof.** There are no star ratings, review quotes or "1,000+ homes bought" counters. Instead, the homepage shows one **worked example**, labelled as test data: an 8-flat Altbau in Duisburg, from the annual rent to a firm offer of €965,000, what the owner pays (nothing) and a dated timeline to payment. Every time promise on the site uses the same facts: a firm offer within 5 working days of receiving the documents, and 4 to 8 weeks from first contact to payment.
+**No invented proof.** There are no star ratings, review quotes or "1,000+ homes bought" counters. Instead, the homepage shows one **worked example**, labelled as test data: an 8-flat Altbau in Duisburg, from the annual rent to a firm offer of €965,000, what the owner pays (no commission; the notary and the transfer tax are the buyer's costs) and a dated timeline to payment. Every time promise on the site uses the same facts: a firm offer within 5 working days of receiving the documents, and 4 to 8 weeks from first contact to payment.
 
 **Language switch.** The NL | EN switch leads to the *same page* in the other language through localised slugs (`/nl/werkwijze/` ⇄ `/en/how-it-works/`), and keeps the query string, so the thank-you page keeps its reference. The root URL picks a language: a remembered choice first, then the browser language, then Dutch. Every page has `hreflang` alternates, and the sitemap lists both versions.
 
 ### The lead form
 
 - **Five required fields over two short steps.** Step 1 is the property: type, postcode and number of units, plus optional rent and timing. Step 2 is you: name, and phone *or* email depending on how you want to be contacted, plus an acknowledgement of the privacy policy. The country follows from the postcode format (German `40213`, Dutch `1234 AB`).
-- The **hero quick form** carries the type and postcode into the full form.
+- The **hero quick form** carries what the visitor chose (property type, postcode or both) into the full form. Nothing is preselected, and empty fields stay out of the URL.
+- The **rent** is read in the page's number format: `1,250.50` on the English page, `1.250,50` on the Dutch one.
 - **Validation in both languages:** errors are tied to their fields (`aria-describedby`), focus moves to the first problem, and errors never shift the layout under the pointer.
 - **Delivery:** leads go to [Web3Forms](https://web3forms.com), which emails them as a readable summary with the reference number in the subject. The access key comes from the GitHub Actions variable `PUBLIC_WEB3FORMS_KEY`; without it the form runs in a visible demo mode.
-- **Failure is handled:** after a 12-second timeout or an error, the message appears next to the button with the phone number and a pre-filled email fallback, so nothing typed is lost.
+- **Failure is handled:** after a 12-second timeout, an error, or any response other than Web3Forms' `{"success": true}`, the message appears next to the button with the phone number and a pre-filled email fallback, so nothing typed is lost.
+- **Without JavaScript** the two-step form cannot be sent, so a notice at its top gives the phone number and email address instead.
 - **Nothing personal is stored in the browser.** The only `localStorage` key is the language choice. Spam protection is a honeypot plus Web3Forms' `botcheck`.
 
 ---
@@ -69,8 +71,8 @@ Decisions I made along the way: Headless UI for the dropdowns, Motion and Lenis 
 | Choice | Why |
 | :--- | :--- |
 | **Astro 7**, static output | A marketing site needs speed and SEO, not a client framework. Pages ship as HTML. |
-| **Headless UI Listbox** (React island) for the two dropdowns | A branded, accessible select (label, value and error announced) that still posts without JavaScript through a hidden input. The cost is about 101 KB gzipped of React and Headless UI, loaded **only on pages with a form**. Pages without a form load about 1 KB of script. |
-| **Lenis** smooth scrolling and **Motion** scroll reveals | About 11 KB gzipped together, loaded after the page is ready. Both are **switched off with `prefers-reduced-motion`**, and content is never hidden if JavaScript fails. |
+| **Headless UI Listbox** (React island) for the two dropdowns | A branded, accessible select (label, value and error announced). In the hero quick form it still submits without JavaScript, through a hidden input; the two-step lead form needs JavaScript either way. React and Headless UI cost about 99 KB gzipped and load **only on pages with a form** (home and sell), which load about 106 KB of script in all, or 117 KB when motion is allowed. Pages without a form load about 2 KB, or 13 KB when motion is allowed. |
+| **Lenis** smooth scrolling and **Motion** scroll reveals | About 11 KB gzipped together, fetched after the page is ready and **not downloaded at all with `prefers-reduced-motion`**. Content is never hidden if JavaScript fails. |
 | **Typed i18n dictionaries** (`src/i18n/en.ts`, `nl.ts`) | `nl` is typed as `Dict = typeof en`, so a missing or extra Dutch key fails the build. |
 | **One route table** (`src/i18n/routes.ts`) | Every page and its slug per language in one place. The language switch, `hreflang` and the sitemap all read from it. |
 | **Plain CSS with design tokens** | Colours, focus ring, field borders and spacing are custom properties in `src/styles/global.css`; component styles are scoped. |
