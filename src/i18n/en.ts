@@ -348,6 +348,7 @@ const en = {
         p: [
           'When you request an offer we receive: the type of property, its postcode and the number of rental units; if you give them, the monthly cold rent and when you would like to sell; your name, how you want to be contacted and the matching phone number or email address; any message you write; and confirmation that you have read this policy. We also record the date and time, the language of the page and a reference number.',
           'The form is delivered by Web3Forms (web3forms.com), a form-to-email service that processes the data on our behalf only to forward it to us by email. The email then reaches our mailbox.',
+          'According to its own documentation, Web3Forms is run by Web3Creative, a business in India, processes submissions on servers in the United States without storing them, and deletes server logs, which may contain personal data, every two months. This is a transfer outside the EU. Web3Forms names no transfer basis such as standard contractual clauses, so for production use we would conclude a data processing agreement with it that includes them (Art. 28 and 46 GDPR).',
         ],
       },
       {

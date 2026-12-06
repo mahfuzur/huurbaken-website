@@ -349,6 +349,7 @@ const nl: Dict = {
         p: [
           'Als u een bod aanvraagt, ontvangen wij: het soort vastgoed, de postcode en het aantal verhuureenheden; als u die invult, de kale huur per maand en wanneer u wilt verkopen; uw naam, hoe u benaderd wilt worden en het bijbehorende telefoonnummer of e-mailadres; een eventueel bericht; en de bevestiging dat u deze verklaring heeft gelezen. Daarnaast leggen wij datum en tijd, de taal van de pagina en een referentienummer vast.',
           'Het formulier wordt verstuurd via Web3Forms (web3forms.com), een dienst die formulieren als e-mail doorstuurt. Web3Forms verwerkt de gegevens in onze opdracht en alleen om ze per e-mail aan ons door te sturen. De e-mail komt daarna in onze mailbox terecht.',
+          'Volgens de eigen documentatie wordt Web3Forms beheerd door Web3Creative, een bedrijf in India, verwerkt het de inzendingen op servers in de Verenigde Staten zonder ze op te slaan, en verwijdert het serverlogs, waarin persoonsgegevens kunnen staan, elke twee maanden. Dat is een doorgifte buiten de EU. Web3Forms noemt daarvoor geen grondslag, zoals standaardcontractbepalingen. Voor gebruik in productie zouden wij daarom met Web3Forms een verwerkersovereenkomst sluiten waarin die zijn opgenomen (art. 28 en 46 AVG).',
         ],
       },
       {
