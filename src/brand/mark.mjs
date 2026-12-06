@@ -25,7 +25,7 @@ export const mark = {
   radius: 15,
   stroke: 5,
   roof: 'M13 36.5 32 22.5 51 36.5',
-  house: 'M20 31V53M44 31V53M20 42.5H44',
+  house: 'M20 32V53M44 32V53M20 42.5H44',
   light: { cx: 32, cy: 11, r: 4 },
 };
 
@@ -48,7 +48,7 @@ export const favicon32 = {
   radius: 7,
   stroke: 3,
   roof: 'M4.5 19.5 16 12 27.5 19.5',
-  house: 'M7 16h3v13H7zM22 16h3v13h-3zM10 21h12v3H10z',
+  house: 'M7 16.5h3V29H7zM22 16.5h3V29h-3zM10 21h12v3H10z',
   light: { cx: 16, cy: 5.5, r: 2.5 },
 };
 
