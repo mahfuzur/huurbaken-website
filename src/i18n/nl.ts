@@ -72,7 +72,8 @@ const nl: Dict = {
       partial: 'Gedeeltelijk verhuurd',
       expiring: 'Een huurcontract loopt binnenkort af',
     },
-    rent: 'Totale kale huur per maand (optioneel)',
+    rent: 'Kale huur per maand',
+    optional: '(optioneel)',
     rentHint: 'In euro’s, exclusief servicekosten. Een schatting is prima.',
     timing: 'Wanneer wilt u verkopen?',
     timings: {

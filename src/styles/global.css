@@ -1,5 +1,6 @@
 /* Huurbaken design tokens and base styles. */
 :root {
+  color-scheme: light;
   /* Brand colours */
   --ink: #0e2a2f;
   --petrol: #1f5c63;

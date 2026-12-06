@@ -71,7 +71,8 @@ const en = {
       partial: 'Partly rented',
       expiring: 'A tenancy ends soon',
     },
-    rent: 'Total monthly rent (cold), optional',
+    rent: 'Monthly rent (cold)',
+    optional: '(optional)',
     rentHint: 'In euros, excluding service charges. A rough figure is fine.',
     timing: 'When would you like to sell?',
     timings: {

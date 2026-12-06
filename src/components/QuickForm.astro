@@ -35,7 +35,7 @@ const f = t(lang).form;
   }
   .quick__row {
     display: grid;
-    grid-template-columns: 1.3fr 1fr auto;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     gap: 0.5rem;
   }
   .quick select,
@@ -57,19 +57,12 @@ const f = t(lang).form;
     box-shadow: 0 0 0 4px rgb(31 92 99 / 0.15);
   }
   .quick .btn {
+    grid-column: 1 / -1;
     border-radius: 12px;
   }
   .quick__note {
     margin: 0.7rem 0 0 0.25rem;
     font-size: 0.85rem;
     color: var(--stone);
-  }
-  @media (max-width: 640px) {
-    .quick__row {
-      grid-template-columns: 1fr 1fr;
-    }
-    .quick .btn {
-      grid-column: 1 / -1;
-    }
   }
 </style>

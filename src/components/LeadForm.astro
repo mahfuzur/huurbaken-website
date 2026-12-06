@@ -49,15 +49,13 @@ const occupancies = Object.entries(f.occupancies);
       <p class="field__error" id="err-type"></p>
     </div>
 
-    <div class="field-row field-row--street">
-      <div class="field" data-field="street">
-        <label for="f-street">{f.street}</label>
-        <input id="f-street" name="street" type="text" autocomplete="street-address" required aria-describedby="err-street" />
-        <p class="field__error" id="err-street"></p>
-      </div>
+    <div class="field" data-field="street">
+      <label for="f-street">{f.street}</label>
+      <input id="f-street" name="street" type="text" autocomplete="street-address" required aria-describedby="err-street" />
+      <p class="field__error" id="err-street"></p>
     </div>
 
-    <div class="field-row">
+    <div class="field-row field-row--address">
       <div class="field" data-field="postcode">
         <label for="f-postcode">{f.postcode}</label>
         <input id="f-postcode" name="postcode" type="text" autocomplete="postal-code" required aria-describedby="err-postcode" />
@@ -87,7 +85,7 @@ const occupancies = Object.entries(f.occupancies);
         <p class="field__error" id="err-units"></p>
       </div>
       <div class="field" data-field="rent">
-        <label for="f-rent">{f.rent}</label>
+        <label for="f-rent">{f.rent} <span class="field__opt">{f.optional}</span></label>
         <div class="input-affix">
           <span aria-hidden="true">€</span>
           <input id="f-rent" name="rent" type="text" inputmode="decimal" aria-describedby="hint-rent err-rent" />
@@ -185,6 +183,7 @@ const occupancies = Object.entries(f.occupancies);
 
 <style>
   .lead-form {
+    container: lead-form / inline-size;
     box-shadow: var(--shadow);
     border-radius: var(--radius-lg);
     padding: clamp(1.4rem, 3.5vw, 2.4rem);
@@ -251,8 +250,12 @@ const occupancies = Object.entries(f.occupancies);
   }
   .field-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: 1fr;
     gap: 1.25rem;
+  }
+  .field__opt {
+    font-weight: 500;
+    color: var(--stone);
   }
   input[type='text'],
   input[type='email'],
@@ -319,11 +322,28 @@ const occupancies = Object.entries(f.occupancies);
   }
   .choice-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: 1fr;
     gap: 0.6rem;
   }
-  .choice-grid--2 {
-    grid-template-columns: repeat(2, 1fr);
+  /* Two columns once the form is wide enough; an odd last choice spans the row. */
+  @container lead-form (min-width: 400px) {
+    .field-row,
+    .choice-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .field-row--address > :last-child,
+    .choice-grid > .choice:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  /* Postcode, city and country on one line. */
+  @container lead-form (min-width: 500px) {
+    .field-row--address {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+    .field-row--address > :last-child {
+      grid-column: auto;
+    }
   }
   .choice {
     position: relative;
@@ -423,9 +443,6 @@ const occupancies = Object.entries(f.occupancies);
     font-size: 0.825rem;
   }
   @media (max-width: 520px) {
-    .choice-grid--2 {
-      grid-template-columns: 1fr;
-    }
     .lead-form__actions {
       flex-direction: column-reverse;
     }
