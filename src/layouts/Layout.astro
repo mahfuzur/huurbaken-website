@@ -47,7 +47,7 @@ const orgLd = {
       <>
         <link rel="canonical" href={canonical} />
         {langs.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, route))} />)}
-        <link rel="alternate" hreflang="x-default" href={abs(href('nl', route))} />
+        <link rel="alternate" hreflang="x-default" href={abs(asset(''))} />
       </>
     )}
     <link rel="icon" href={asset('favicon.ico')} sizes="32x32" />
@@ -62,6 +62,7 @@ const orgLd = {
     {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={abs(asset('brand/og-image.png'))} />
     <meta property="og:locale" content={d.meta.locale} />
+    {langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={t(l).meta.locale} />)}
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
     <!-- Reveal animations may hide below-the-fold content only when motion is allowed. -->
