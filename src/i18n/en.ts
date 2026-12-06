@@ -14,8 +14,6 @@ const en = {
     newTab: 'opens in a new tab',
     close: 'Close menu',
     language: 'Language',
-    switchTo: 'Nederlands',
-    switchToShort: 'NL',
     home: 'Huurbaken home',
     mainNav: 'Main',
   },
@@ -351,10 +349,6 @@ const en = {
     h1: 'This page does not exist',
     text: 'The page may have moved. Go back to the homepage or request your free offer.',
     home: 'Homepage',
-  },
-
-  langPick: {
-    title: 'Choose your language',
   },
 };
 
