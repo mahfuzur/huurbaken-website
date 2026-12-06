@@ -3,8 +3,13 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { t, href, langs, type Lang, type RouteKey } from '../i18n';
 
-interface Props { lang: Lang; route: RouteKey }
-const { lang, route } = Astro.props;
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  /** On the bilingual 404 there is no twin page: show only the logo and links to both homepages. */
+  notFound?: boolean;
+}
+const { lang, route, notFound = false } = Astro.props;
 const d = t(lang);
 const nav: { key: RouteKey; label: string }[] = [
   { key: 'how', label: d.nav.how },
@@ -20,36 +25,43 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
       <Logo />
     </a>
 
-    <nav class="site-nav" id="site-nav" aria-label={d.a11y.mainNav} data-nav>
-      <ul class="site-nav__list">
-        {nav.map((item) => (
-          <li>
-            <a href={href(lang, item.key)} aria-current={route === item.key ? 'page' : undefined}>{item.label}</a>
-          </li>
-        ))}
-      </ul>
-      <a class="btn site-nav__cta-mobile" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
-    </nav>
+    {!notFound && (
+      <nav class="site-nav" id="site-nav" aria-label={d.a11y.mainNav} data-nav>
+        <ul class="site-nav__list">
+          {nav.map((item) => (
+            <li>
+              <a href={href(lang, item.key)} aria-current={route === item.key ? 'page' : undefined}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+        <a class="btn site-nav__cta-mobile" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
+      </nav>
+    )}
 
     <div class="site-header__actions">
       <div class="lang-switch" role="group" aria-label={d.a11y.language}>
         {langs.map((l) => (
-          l === lang ? (
+          l === lang && !notFound ? (
             <span class="lang-switch__item is-active" aria-current="true" title={names[l]}>{l.toUpperCase()}</span>
           ) : (
-            <a class="lang-switch__item" href={href(l, route)} hreflang={l} lang={l} title={names[l]} data-lang-link={l} data-keep-query>
+            <a class="lang-switch__item" href={href(l, notFound ? 'home' : route)} hreflang={l} lang={l} title={names[l]}
+              data-lang-link={l} data-keep-query={notFound ? undefined : ''}>
               <span class="visually-hidden">{names[l]}: </span>{l.toUpperCase()}
             </a>
           )
         ))}
       </div>
-      <a class="btn site-header__cta" href={href(lang, 'sell')}>{d.nav.cta}</a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle
-        data-label-open={d.a11y.menu} data-label-close={d.a11y.close}>
-        <span class="menu-toggle__open"><Icon name="menu" /></span>
-        <span class="menu-toggle__close"><Icon name="close" /></span>
-        <span class="visually-hidden" data-menu-label>{d.a11y.menu}</span>
-      </button>
+      {!notFound && (
+        <>
+          <a class="btn site-header__cta" href={href(lang, 'sell')}>{d.nav.cta}</a>
+          <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle
+            data-label-open={d.a11y.menu} data-label-close={d.a11y.close}>
+            <span class="menu-toggle__open"><Icon name="menu" /></span>
+            <span class="menu-toggle__close"><Icon name="close" /></span>
+            <span class="visually-hidden" data-menu-label>{d.a11y.menu}</span>
+          </button>
+        </>
+      )}
     </div>
   </div>
 </header>

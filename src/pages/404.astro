@@ -3,23 +3,30 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import { t, href } from '../i18n';
+const cta = { nl: t('nl').nav.cta, en: t('en').nav.cta };
 const nl = t('nl').notFound;
 const en = t('en').notFound;
 ---
-<Layout lang="nl" route="home" title={nl.title} noindex>
+<Layout lang="nl" route="home" title={`${nl.title} · ${en.title} | Huurbaken`} notFound>
   <section class="nf">
     <div class="container nf__grid">
       <div lang="nl">
         <p class="eyebrow">404</p>
         <h1>{nl.h1}</h1>
         <p class="lead">{nl.text}</p>
-        <a class="btn" href={href('nl', 'home')}>{nl.home}<Icon name="arrow" /></a>
+        <div class="nf__actions">
+          <a class="btn" href={href('nl', 'home')}>{nl.home}<Icon name="arrow" /></a>
+          <a class="link-arrow" href={href('nl', 'sell')}>{cta.nl}<Icon name="arrow" /></a>
+        </div>
       </div>
       <div lang="en">
         <p class="eyebrow">404</p>
         <h2>{en.h1}</h2>
         <p class="lead">{en.text}</p>
-        <a class="btn btn--ghost" href={href('en', 'home')}>{en.home}<Icon name="arrow" /></a>
+        <div class="nf__actions">
+          <a class="btn btn--ghost" href={href('en', 'home')}>{en.home}<Icon name="arrow" /></a>
+          <a class="link-arrow" href={href('en', 'sell')}>{cta.en}<Icon name="arrow" /></a>
+        </div>
       </div>
     </div>
   </section>
@@ -37,6 +44,12 @@ const en = t('en').notFound;
   .nf h1,
   .nf h2 {
     font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+  }
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
   }
   @media (max-width: 760px) {
     .nf__grid {

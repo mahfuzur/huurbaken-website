@@ -12,12 +12,15 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  /** The bilingual 404: title used as given, no canonical or alternates, never indexed. */
+  notFound?: boolean;
 }
-const { lang, route, title, description, noindex = false } = Astro.props;
+const { lang, route, title, description, notFound = false } = Astro.props;
+const noindex = notFound || (Astro.props.noindex ?? false);
 const d = t(lang);
 const site = Astro.site!;
 const abs = (path: string) => new URL(path, site).href;
-const fullTitle = route === 'home' ? `Huurbaken — ${title}` : `${title} | Huurbaken`;
+const fullTitle = notFound ? title : route === 'home' ? `Huurbaken — ${title}` : `${title} | Huurbaken`;
 const desc = description ?? d.meta.defaultDescription;
 const canonical = abs(href(lang, route));
 const orgLd = {
@@ -40,9 +43,13 @@ const orgLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
-    {langs.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, route))} />)}
-    <link rel="alternate" hreflang="x-default" href={abs(href('nl', route))} />
+    {!notFound && (
+      <>
+        <link rel="canonical" href={canonical} />
+        {langs.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, route))} />)}
+        <link rel="alternate" hreflang="x-default" href={abs(href('nl', route))} />
+      </>
+    )}
     <link rel="icon" href={asset('favicon.ico')} sizes="32x32" />
     <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
@@ -52,7 +59,7 @@ const orgLd = {
     <meta property="og:site_name" content="Huurbaken" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
-    <meta property="og:url" content={canonical} />
+    {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={abs(asset('brand/og-image.png'))} />
     <meta property="og:locale" content={d.meta.locale} />
     <meta name="twitter:card" content="summary_large_image" />
@@ -62,11 +69,11 @@ const orgLd = {
   </head>
   <body>
     <a class="skip-link" href="#main">{d.a11y.skip}</a>
-    <Header lang={lang} route={route} />
+    <Header lang={lang} route={route} notFound={notFound} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} />
+    <Footer lang={lang} notFound={notFound} />
     <script>
       import '../scripts/motion';
     </script>

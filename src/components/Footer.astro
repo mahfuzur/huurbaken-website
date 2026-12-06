@@ -1,14 +1,35 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { t, href, type Lang } from '../i18n';
+import { t, href, langs, type Lang } from '../i18n';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props {
+  lang: Lang;
+  /** On the bilingual 404: only the legal links, in both languages. */
+  notFound?: boolean;
+}
+const { lang, notFound = false } = Astro.props;
 const d = t(lang);
 const c = d.company;
 const year = new Date().getFullYear();
 ---
+{notFound ? (
+<footer class="site-footer site-footer--compact">
+  <div class="container">
+    <div class="site-footer__bottom">
+      {langs.map((l) => (
+        <nav lang={l} aria-label={t(l).footer.legal}>
+          <ul class="site-footer__legal">
+            <li><a href={href(l, 'privacy')}>{t(l).footer.privacy}</a></li>
+            <li><a href={href(l, 'imprint')}>{t(l).footer.imprint}</a></li>
+          </ul>
+        </nav>
+      ))}
+      <p>© {year} {c.legalName}</p>
+    </div>
+  </div>
+</footer>
+) : (
 <footer class="site-footer">
   <div class="container">
     <div class="site-footer__grid">
@@ -50,6 +71,7 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+)}
 
 <style>
   .site-footer {
@@ -121,6 +143,20 @@ const year = new Date().getFullYear();
   }
   .site-footer__demo {
     max-width: 70ch;
+  }
+  .site-footer--compact {
+    padding-block: 0 2rem;
+  }
+  .site-footer--compact .site-footer__bottom {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 2rem;
+    align-items: center;
+  }
+  .site-footer .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
   }
   @media (max-width: 900px) {
     .site-footer__grid {
