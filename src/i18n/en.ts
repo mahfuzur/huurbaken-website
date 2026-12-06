@@ -81,7 +81,7 @@ const en = {
     email: 'Email address',
     message: 'Anything we should know?',
     messagePlaceholder: 'E.g. maintenance plans, tenancy details, preferred transfer date…',
-    ack: 'I have read the {privacy}.',
+    ack: 'By sending this form, you ask us to contact you about this property. How we handle your details is set out in our {privacy}.',
     ackLink: 'privacy policy',
     next: 'Next: your details',
     back: 'Back',
@@ -99,7 +99,6 @@ const en = {
       postcode: 'Enter a German (40213) or Dutch (1234 AB) postcode.',
       units: 'Please enter a number between 1 and 999.',
       rent: 'Please enter an amount in euros, or leave it empty.',
-      ack: 'Please confirm that you have read the privacy policy.',
       summary: 'Please correct the highlighted fields.',
       network: 'Your request was not sent. Please try again, or call us on {phone}.',
       mailHint: 'This opens your email app with your details already filled in.',
@@ -113,7 +112,6 @@ const en = {
       intro: 'Hello Huurbaken, the form on your website did not go through, so I am sending my request by email.',
       notGiven: 'not given',
       perMonth: 'month',
-      ackValue: 'Read',
       languages: { en: 'English', nl: 'Dutch' },
       countries: { DE: 'Germany', NL: 'Netherlands' },
       labels: {
@@ -128,7 +126,6 @@ const en = {
         phone: 'Phone',
         email: 'Email',
         message: 'Message',
-        ack: 'Privacy policy',
         language: 'Page language',
         submitted: 'Submitted',
       },
@@ -355,7 +352,7 @@ const en = {
         h: 'Why we use it, and on what legal basis',
         p: [
           'We use these details only to answer your request: to contact you, assess your property and prepare an offer. The legal basis is Art. 6(1)(b) GDPR, because you ask us to take these steps before a possible contract.',
-          'The checkbox in the form confirms that you have read this policy. It is not a request for consent. We do not sell your details and do not use them for advertising.',
+          'Sending the form is your request to be contacted, so we do not ask for consent. We do not sell your details and do not use them for advertising.',
         ],
       },
       {
