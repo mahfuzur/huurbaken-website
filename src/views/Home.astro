@@ -26,10 +26,11 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
       <QuickForm lang={lang} />
     </div>
     <div class="hero__media">
-      {/* Phones (≤ 640 px) always get the 800w file: the crop there is at most
-          ~600 CSS px wide, so 800w is still ≥ 2× on most phones and saves about
-          150 KB at 3×. The "266px" slot is what makes browsers pick it at 3×. */}
-      <Picture name="altbau-corner" alt={h.heroImageAlt} eager class="hero__img" sizes="(min-width: 961px) 42vw, (min-width: 641px) 100vw, 266px" />
+      {/* Phones (≤ 640 px) get a pre-cropped 16:10 file (800 × 500, 36 KB): the
+          photo is the LCP element there, and the full portrait file was 66 KB
+          at 800w or 221 KB at 1600w. */}
+      <Picture name="altbau-corner" alt={h.heroImageAlt} eager class="hero__img" sizes="(min-width: 961px) 42vw, 100vw"
+        narrow={{ name: 'altbau-corner-wide', media: '(max-width: 640px)' }} />
     </div>
   </div>
 </section>
@@ -142,6 +143,7 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
 <section class="section section--ink buy">
   <div class="container buy__grid">
     <div class="buy__media">
+      {/* Phones get the 800w file at any density (the "266px" slot makes browsers pick it at 3×). */}
       <Picture name="brick-street" alt={h.buyImageAlt} class="buy__img" sizes="(min-width: 961px) 45vw, (min-width: 641px) 100vw, 266px" />
       <Picture name="brick-house" alt={h.buyImage2Alt} class="buy__img2" sizes="(min-width: 961px) 22vw, 1px" />
     </div>
@@ -593,9 +595,11 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
     .hero__media {
       order: -1;
     }
+    .hero__media :global(picture) {
+      display: block;
+    }
     .hero__media :global(.hero__img) {
       aspect-ratio: 16 / 10;
-      object-position: 50% 30%;
       border-radius: 120px 120px var(--radius) var(--radius);
     }
     .dates__item {
