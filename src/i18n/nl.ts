@@ -18,6 +18,7 @@ const nl: Dict = {
     switchTo: 'English',
     switchToShort: 'EN',
     home: 'Huurbaken home',
+    mainNav: 'Hoofdmenu',
   },
   nav: {
     how: 'Werkwijze',

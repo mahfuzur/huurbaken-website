@@ -17,6 +17,7 @@ const en = {
     switchTo: 'Nederlands',
     switchToShort: 'NL',
     home: 'Huurbaken home',
+    mainNav: 'Main',
   },
   nav: {
     how: 'How it works',

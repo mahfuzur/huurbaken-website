@@ -20,7 +20,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
       <Logo />
     </a>
 
-    <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
+    <nav class="site-nav" id="site-nav" aria-label={d.a11y.mainNav} data-nav>
       <ul class="site-nav__list">
         {nav.map((item) => (
           <li>
@@ -57,17 +57,53 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
 <script>
   const header = document.querySelector<HTMLElement>('[data-header]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
   const label = document.querySelector<HTMLElement>('[data-menu-label]');
-  const setOpen = (open: boolean) => {
-    if (!header || !toggle) return;
+  const desktop = matchMedia('(min-width: 961px)');
+
+  // Mobile menu. While it is open the page behind it is inert, Tab cycles
+  // through the menu (links, CTA, language switch, close button), the page
+  // does not scroll, and Escape or the close button hands focus back to the
+  // toggle.
+  const isOpen = () => header?.classList.contains('is-open') ?? false;
+  const behind = () => [...document.body.children].filter((el) => el !== header && el.tagName !== 'SCRIPT') as HTMLElement[];
+  const cycle = () =>
+    [...(header?.querySelectorAll<HTMLElement>('.site-nav a, .lang-switch a, [data-menu-toggle]') ?? [])].filter(
+      (el) => el.getClientRects().length > 0,
+    );
+
+  const setOpen = (open: boolean, { restoreFocus = false } = {}) => {
+    if (!header || !toggle || open === isOpen()) return;
     header.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     if (label) label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+    behind().forEach((el) => (el.inert = open));
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) window.lenis?.stop();
+    else window.lenis?.start();
+    if (open) nav?.querySelector<HTMLElement>('a')?.focus();
+    else if (restoreFocus) toggle.focus();
   };
-  toggle?.addEventListener('click', () => setOpen(!header?.classList.contains('is-open')));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-  matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  toggle?.addEventListener('click', () => setOpen(!isOpen(), { restoreFocus: true }));
+  nav?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') {
+      setOpen(false, { restoreFocus: true });
+    } else if (e.key === 'Tab') {
+      const items = cycle();
+      if (!items.length) return;
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i + 1) % items.length;
+      items[next].focus();
+    }
+  });
+  desktop.addEventListener('change', (e) => e.matches && setOpen(false));
+
   const onScroll = () => header?.classList.toggle('is-scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -224,12 +260,15 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
       visibility: hidden;
       opacity: 0;
       transform: translateY(-8px);
-      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+      /* visibility flips at the end of the fade-out, but is not transitioned
+         on open, so the first link can take focus at once */
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
     }
     .is-open .site-nav {
       visibility: visible;
       opacity: 1;
       transform: none;
+      transition-property: opacity, transform;
     }
     .site-nav__list {
       flex-direction: column;
