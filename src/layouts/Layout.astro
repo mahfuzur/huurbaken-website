@@ -57,6 +57,8 @@ const orgLd = {
     <meta property="og:locale" content={d.meta.locale} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
+    <!-- Reveal animations may hide below-the-fold content only when motion is allowed. -->
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-motion');</script>
   </head>
   <body>
     <a class="skip-link" href="#main">{d.a11y.skip}</a>

@@ -80,6 +80,22 @@ html.lenis body {
   transition-behavior: allow-discrete;
 }
 
+/* Scroll reveals (src/scripts/reveal.ts). Only elements the script has
+   queued are hidden, and only while motion is allowed (.js-motion is set in
+   the <head> when prefers-reduced-motion is not "reduce"). */
+.js-motion [data-reveal-pending]:not([data-reveal-stagger]),
+.js-motion [data-reveal-stagger][data-reveal-pending] > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+@media print {
+  .js-motion [data-reveal-pending]:not([data-reveal-stagger]),
+  .js-motion [data-reveal-stagger][data-reveal-pending] > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
