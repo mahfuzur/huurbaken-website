@@ -24,6 +24,7 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
   data-msgs={JSON.stringify(msgs)}
 >
   <div class="lead-form__progress" aria-hidden="true"><span data-progress></span></div>
+  <p class="lead-form__required">{f.requiredNote}</p>
   <p class="lead-form__step-label" data-step-label data-template={f.stepOf} aria-live="polite">
     {fmt(f.stepOf, { n: 1, total: 2 })} · {f.step1}
   </p>
@@ -156,7 +157,7 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     <div class="field" data-field="consent">
       <label class="consent">
         <input type="checkbox" name="consent" required aria-describedby="err-consent" />
-        <span>{consentParts[0]}<a href={href(lang, 'privacy')} target="_blank">{f.consentLink}</a>{consentParts[1]}</span>
+        <span>{consentParts[0]}<a href={href(lang, 'privacy')} target="_blank">{f.consentLink}<span class="visually-hidden"> ({d.a11y.newTab})</span></a>{consentParts[1]}</span>
       </label>
       <p class="field__error" id="err-consent"></p>
     </div>
@@ -197,6 +198,11 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     background: var(--amber);
     border-radius: inherit;
     transition: width 0.3s ease;
+  }
+  .lead-form__required {
+    margin: 0 0 0.35rem;
+    font-size: 0.85rem;
+    color: var(--stone);
   }
   .lead-form__step-label {
     font-size: 0.875rem;
@@ -261,7 +267,7 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     width: 100%;
     min-height: 50px;
     padding: 0.7rem 0.9rem;
-    border: 1.5px solid var(--line);
+    border: 1.5px solid var(--field);
     border-radius: var(--radius-sm);
     background: #fff;
     font: inherit;
@@ -275,7 +281,7 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
   input:hover,
   select:hover,
   textarea:hover {
-    border-color: #c4b9a5;
+    border-color: var(--field-hover);
   }
   input:focus,
   select:focus,
@@ -358,7 +364,7 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     min-height: 50px;
     height: 100%;
     padding: 0.65rem 0.9rem;
-    border: 1.5px solid var(--line);
+    border: 1.5px solid var(--field);
     border-radius: var(--radius-sm);
     background: #fff;
     font-weight: 600;
@@ -371,13 +377,13 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     width: 20px;
     height: 20px;
     padding: 2px;
-    border: 1.5px solid var(--line);
+    border: 1.5px solid var(--field);
     border-radius: 50%;
     color: transparent;
     transition: all 0.15s ease;
   }
   .choice:hover .choice__box {
-    border-color: #c4b9a5;
+    border-color: var(--field-hover);
   }
   .choice input:checked + .choice__box {
     border-color: var(--petrol);
@@ -389,7 +395,7 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
     color: #fff;
   }
   .choice input:focus-visible + .choice__box {
-    outline: 3px solid var(--amber);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
   [aria-invalid='true'] .choice__box {

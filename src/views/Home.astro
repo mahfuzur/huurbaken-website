@@ -627,7 +627,7 @@ const initials = (n: string) => {
     }
     .why__grid,
     .reviews {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .offer__copy {
       position: static;
@@ -638,7 +638,7 @@ const initials = (n: string) => {
     .buy,
     .why__grid,
     .reviews {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     /* Comparison table becomes stacked cards */
     .compare__table thead {

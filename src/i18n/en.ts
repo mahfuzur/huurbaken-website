@@ -11,6 +11,7 @@ const en = {
   a11y: {
     skip: 'Skip to content',
     menu: 'Menu',
+    newTab: 'opens in a new tab',
     close: 'Close menu',
     language: 'Language',
     switchTo: 'Nederlands',
@@ -75,6 +76,7 @@ const en = {
     optional: '(optional)',
     rentHint: 'In euros, excluding service charges. A rough figure is fine.',
     timing: 'When would you like to sell?',
+    requiredNote: 'All fields are required unless marked (optional).',
     choose: 'Please choose',
     timings: {
       asap: 'As soon as possible',

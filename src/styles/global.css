@@ -14,7 +14,10 @@
   --sand-200: #ebe2d2;
   --paper: #fffdf8;
   --stone: #5b6b6e;
-  --line: #ddd4c4;
+  --line: #ddd4c4; /* decorative dividers only */
+  --field: #918675; /* form-control borders: 3.5:1 on paper (WCAG 1.4.11) */
+  --field-hover: #6f6657;
+  --focus: var(--petrol); /* focus ring; amber on dark surfaces */
   --error: #a83224;
   --success: #2f7a4a;
 
@@ -58,6 +61,7 @@ body {
   background: var(--paper);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
 }
 
 img {
@@ -107,7 +111,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -128,6 +132,13 @@ a:hover {
 }
 .section--sand {
   background: var(--sand);
+}
+/* Dark surfaces: the petrol focus ring would be 2:1 here, amber is 7:1. */
+.section--ink,
+.site-footer,
+.docs__cta,
+.contact__cta {
+  --focus: var(--amber);
 }
 .section--ink {
   background: var(--ink);
@@ -335,5 +346,6 @@ a:hover {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

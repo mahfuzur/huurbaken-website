@@ -8,7 +8,7 @@
   width: 100%;
   min-height: 50px;
   padding: 0.7rem 0.9rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--field);
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--ink);
@@ -23,7 +23,7 @@
   border-radius: 12px;
 }
 .hb-select__button:hover {
-  border-color: #c4b9a5;
+  border-color: var(--field-hover);
 }
 .hb-select__button:focus-visible,
 .hb-select__button[data-open] {
@@ -35,9 +35,7 @@
   border-color: var(--error);
 }
 .hb-select__value {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  min-width: 0;
 }
 .hb-select__value.is-placeholder {
   color: var(--stone);

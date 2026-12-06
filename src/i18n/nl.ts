@@ -12,6 +12,7 @@ const nl: Dict = {
   a11y: {
     skip: 'Direct naar de inhoud',
     menu: 'Menu',
+    newTab: 'opent in een nieuw tabblad',
     close: 'Menu sluiten',
     language: 'Taal',
     switchTo: 'English',
@@ -76,6 +77,7 @@ const nl: Dict = {
     optional: '(optioneel)',
     rentHint: 'In euro’s, exclusief servicekosten. Een schatting is prima.',
     timing: 'Wanneer wilt u verkopen?',
+    requiredNote: 'Alle velden zijn verplicht, tenzij aangegeven met (optioneel).',
     choose: 'Maak een keuze',
     timings: {
       asap: 'Zo snel mogelijk',
