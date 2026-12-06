@@ -9,7 +9,7 @@ const d = t(lang);
 const c = d.contact;
 const co = d.company;
 ---
-<PageHero eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+<PageHero title={c.h1} lead={c.lead} />
 <section class="section">
   <div class="container contact">
     <ul class="contact__list">
@@ -30,8 +30,8 @@ const co = d.company;
         <div><h2>{c.hoursLabel}</h2><p>{co.hours}</p></div>
       </li>
     </ul>
-    <div class="contact__cta">
-      <Picture name="handshake" alt="" class="contact__img" sizes="(min-width: 900px) 45vw, 100vw" />
+    <div class="contact__cta" data-reveal>
+      <Picture name="duesseldorf-flats" alt="" class="contact__img" sizes="(min-width: 901px) 45vw, 100vw" />
       <div class="contact__cta-body">
         <h2>{c.formTitle}</h2>
         <p>{c.formText}</p>
@@ -97,6 +97,7 @@ const co = d.company;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
+    object-position: 50% 30%;
   }
   .contact__cta-body {
     padding: clamp(1.5rem, 3vw, 2.25rem);

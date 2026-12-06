@@ -1,6 +1,5 @@
 ---
 import Icon from '../components/Icon.astro';
-import Picture from '../components/Picture.astro';
 import PageHero from '../components/PageHero.astro';
 import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang }
@@ -8,13 +7,13 @@ const { lang } = Astro.props;
 const d = t(lang);
 const h = d.how;
 ---
-<PageHero eyebrow={h.eyebrow} title={h.h1} lead={h.lead}>
+<PageHero title={h.h1} lead={h.lead}>
   <a class="btn hero-btn" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
 </PageHero>
 
 <section class="section">
   <div class="container">
-    <ol class="timeline">
+    <ol class="timeline" data-reveal-stagger>
       {h.steps.map((s, i) => (
         <li class="timeline__item">
           <span class="timeline__num">{i + 1}</span>
@@ -31,19 +30,19 @@ const h = d.how;
 
 <section class="section section--sand">
   <div class="container factors">
-    <div>
+    <div class="factors__intro" data-reveal>
       <h2>{h.offerTitle}</h2>
       <p class="lead">{h.offerText}</p>
-      <div class="factors__grid">
-        {h.factors.map((f) => (
-          <div class="card">
-            <h3>{f.title}</h3>
-            <p>{f.text}</p>
-          </div>
-        ))}
-      </div>
+      <a class="link-arrow" href={href(lang, 'home', '#example')}>{h.offerLink}<Icon name="arrow" /></a>
     </div>
-    <Picture name="keys" alt="" class="factors__img" sizes="(min-width: 960px) 40vw, 100vw" />
+    <dl class="factors__list" data-reveal-stagger>
+      {h.factors.map((f, i) => (
+        <div>
+          <dt><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{f.title}</dt>
+          <dd>{f.text}</dd>
+        </div>
+      ))}
+    </dl>
   </div>
 </section>
 
@@ -56,7 +55,7 @@ const h = d.how;
       </ul>
       <p class="docs__note">{h.docsNote}</p>
     </div>
-    <div class="card docs__cta">
+    <div class="card docs__cta" data-reveal>
       <h2>{d.home.ctaTitle}</h2>
       <p>{d.home.ctaText}</p>
       <a class="btn btn--block" href={href(lang, 'sell')}>{d.home.ctaButton}<Icon name="arrow" /></a>
@@ -103,11 +102,13 @@ const h = d.how;
   }
   .timeline__time {
     margin: 0 0 0.3rem;
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.95rem;
+    font-weight: 700;
     color: var(--petrol);
+  }
+  .timeline h2,
+  .factors h2 {
+    hyphens: auto;
   }
   .timeline h2 {
     font-size: clamp(1.35rem, 2.2vw, 1.75rem);
@@ -119,25 +120,34 @@ const h = d.how;
   }
   .factors {
     display: grid;
-    grid-template-columns: 1.3fr 0.7fr;
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
   }
-  .factors__grid {
+  .factors__list {
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .factors__list div {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-top: 2rem;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 1.25rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--sand-200);
   }
-  .factors__grid p {
+  .factors__list dt {
+    display: flex;
+    gap: 0.75rem;
+    font-weight: 700;
+  }
+  .factors__list dt span {
+    font-family: var(--font-display);
+    color: var(--petrol);
+    font-variant-numeric: tabular-nums;
+  }
+  .factors__list dd {
     margin: 0;
     color: var(--stone);
-  }
-  .factors :global(.factors__img) {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
   }
   .docs {
     display: grid;
@@ -165,13 +175,11 @@ const h = d.how;
     .docs {
       grid-template-columns: 1fr;
     }
-    .factors :global(.factors__img) {
-      aspect-ratio: 16 / 9;
-    }
   }
   @media (max-width: 560px) {
-    .factors__grid {
-      grid-template-columns: 1fr;
+    .factors__list div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
     }
     .timeline__item {
       grid-template-columns: 44px 1fr;

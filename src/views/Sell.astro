@@ -1,6 +1,7 @@
 ---
 import Icon from '../components/Icon.astro';
 import LeadForm from '../components/LeadForm.astro';
+import Avatar from '../components/Avatar.astro';
 import { t, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -26,7 +27,7 @@ const s = d.sell;
         </ol>
       </div>
       <div class="card sell__advisor">
-        <span class="sell__avatar" aria-hidden="true">LH</span>
+        <Avatar name={s.advisorName} class="sell__avatar" />
         <div>
           <p class="sell__advisor-label">{s.advisorLabel}</p>
           <p class="sell__advisor-name">{s.advisorName}</p>
@@ -43,7 +44,7 @@ const s = d.sell;
 
 <style>
   .sell {
-    background: linear-gradient(180deg, var(--sand) 0, var(--sand) 340px, var(--paper) 340px);
+    background: linear-gradient(180deg, var(--sand) 0, var(--paper) 36rem);
     padding-block: clamp(2.5rem, 6vw, 4.5rem) var(--section);
   }
   .sell__grid {
@@ -124,7 +125,7 @@ const s = d.sell;
   .sell__advisor p {
     margin: 0;
   }
-  .sell__avatar {
+  .sell__advisor :global(.sell__avatar) {
     flex: none;
     display: grid;
     place-items: center;
