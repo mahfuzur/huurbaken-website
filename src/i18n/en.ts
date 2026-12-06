@@ -75,6 +75,7 @@ const en = {
     optional: '(optional)',
     rentHint: 'In euros, excluding service charges. A rough figure is fine.',
     timing: 'When would you like to sell?',
+    choose: 'Please choose',
     timings: {
       asap: 'As soon as possible',
       '3m': 'Within 3 months',

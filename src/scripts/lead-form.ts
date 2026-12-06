@@ -60,6 +60,18 @@ function makeRef(): string {
   return `HB-${ymd}-${rnd}`;
 }
 
+// Sets a Headless UI select (Select.tsx). The hidden input changes at once;
+// the component picks the value up now or when it hydrates.
+function setSelectValue(form: HTMLFormElement, name: string, value: string) {
+  const wrap = form.querySelector<HTMLElement>(`[data-select="${name}"]`);
+  const input = form.elements.namedItem(name) as HTMLInputElement | null;
+  if (input) input.value = value;
+  if (wrap) {
+    wrap.dataset.pending = value;
+    wrap.dispatchEvent(new Event('hb:set'));
+  }
+}
+
 export function initLeadForm(form: HTMLFormElement) {
   const m: Msgs = JSON.parse(form.dataset.msgs ?? '{}');
   const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
@@ -79,15 +91,15 @@ export function initLeadForm(form: HTMLFormElement) {
   const pc = params.get('postcode');
   if (pc) {
     (form.elements.namedItem('postcode') as HTMLInputElement).value = pc.slice(0, 10);
-    if (/^\d{5}$/.test(pc.trim())) (form.elements.namedItem('country') as HTMLSelectElement).value = 'DE';
-    if (/^[1-9]\d{3}\s?[A-Za-z]{2}$/.test(pc.trim())) (form.elements.namedItem('country') as HTMLSelectElement).value = 'NL';
+    if (/^\d{5}$/.test(pc.trim())) setSelectValue(form, 'country', 'DE');
+    if (/^[1-9]\d{3}\s?[A-Za-z]{2}$/.test(pc.trim())) setSelectValue(form, 'country', 'NL');
   }
 
   const showError = (name: string, msg: string) => {
     const wrap = form.querySelector<HTMLElement>(`[data-field="${name}"]`);
     const err = form.querySelector<HTMLElement>(`#err-${name}`);
     if (err) err.textContent = msg;
-    const target = wrap?.querySelector<HTMLElement>('[role="radiogroup"]') ?? (form.elements.namedItem(name) as HTMLElement | null);
+    const target = wrap?.querySelector<HTMLElement>('[role="radiogroup"], [data-select-button]') ?? (form.elements.namedItem(name) as HTMLElement | null);
     if (target && 'setAttribute' in target) target.setAttribute('aria-invalid', msg ? 'true' : 'false');
   };
 
@@ -104,6 +116,7 @@ export function initLeadForm(form: HTMLFormElement) {
   const focusField = (name: string) => {
     const el =
       form.querySelector<HTMLInputElement>(`[data-field="${name}"] input:not([type="hidden"])`) ??
+      form.querySelector<HTMLElement>(`[data-field="${name}"] [data-select-button]`) ??
       form.querySelector<HTMLElement>(`[data-field="${name}"] select, [data-field="${name}"] textarea`);
     el?.focus();
   };

@@ -76,6 +76,7 @@ const nl: Dict = {
     optional: '(optioneel)',
     rentHint: 'In euro’s, exclusief servicekosten. Een schatting is prima.',
     timing: 'Wanneer wilt u verkopen?',
+    choose: 'Maak een keuze',
     timings: {
       asap: 'Zo snel mogelijk',
       '3m': 'Binnen 3 maanden',

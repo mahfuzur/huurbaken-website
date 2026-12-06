@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Select from './Select';
 import { t, fmt, href, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
@@ -11,6 +12,7 @@ const msgs = { ...f.errors, network: fmt(f.errors.network, { phone: d.company.ph
 const consentParts = f.consent.split('{privacy}');
 const types = Object.entries(f.types);
 const occupancies = Object.entries(f.occupancies);
+const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
 ---
 <form
   class="lead-form card"
@@ -67,12 +69,8 @@ const occupancies = Object.entries(f.occupancies);
         <p class="field__error" id="err-city"></p>
       </div>
       <div class="field" data-field="country">
-        <label for="f-country">{f.country}</label>
-        <select id="f-country" name="country" autocomplete="country" required aria-describedby="err-country">
-          <option value="DE" selected={lang === 'en'}>{f.countries.DE}</option>
-          <option value="NL" selected={lang === 'nl'}>{f.countries.NL}</option>
-          <option value="other">{f.countries.other}</option>
-        </select>
+        <label for="f-country" id="lbl-country">{f.country}</label>
+        <Select client:load id="f-country" name="country" labelledBy="lbl-country" describedBy="err-country" defaultValue={lang === 'nl' ? 'NL' : 'DE'} options={opts(f.countries)} />
         <p class="field__error" id="err-country"></p>
       </div>
     </div>
@@ -109,11 +107,8 @@ const occupancies = Object.entries(f.occupancies);
     </div>
 
     <div class="field" data-field="timing">
-      <label for="f-timing">{f.timing}</label>
-      <select id="f-timing" name="timing" required aria-describedby="err-timing">
-        <option value="" selected disabled>—</option>
-        {Object.entries(f.timings).map(([value, label]) => <option value={value}>{label}</option>)}
-      </select>
+      <label for="f-timing" id="lbl-timing">{f.timing}</label>
+      <Select client:load id="f-timing" name="timing" labelledBy="lbl-timing" describedBy="err-timing" placeholder={f.choose} options={opts(f.timings)} />
       <p class="field__error" id="err-timing"></p>
     </div>
 

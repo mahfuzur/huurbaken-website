@@ -1,6 +1,7 @@
 ---
 // Hero quick-start: a plain GET form to the sell page, which prefills from the query.
 import Icon from './Icon.astro';
+import Select from './Select';
 import { t, href, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -9,10 +10,8 @@ const f = t(lang).form;
 <form class="quick" method="get" action={href(lang, 'sell')}>
   <p class="quick__title">{f.quickTitle}</p>
   <div class="quick__row">
-    <label class="visually-hidden" for="q-type">{f.type}</label>
-    <select id="q-type" name="type">
-      {Object.entries(f.types).map(([v, l]) => <option value={v}>{l}</option>)}
-    </select>
+    <label class="visually-hidden" for="q-type" id="q-type-lbl">{f.type}</label>
+    <Select client:load id="q-type" name="type" labelledBy="q-type-lbl" size="lg" defaultValue="house" options={Object.entries(f.types).map(([value, label]) => ({ value, label }))} />
     <label class="visually-hidden" for="q-postcode">{f.postcode}</label>
     <input id="q-postcode" name="postcode" type="text" placeholder={f.postcode} autocomplete="postal-code" maxlength="10" />
     <button class="btn" type="submit">{f.quickCta}<Icon name="arrow" /></button>
@@ -38,7 +37,6 @@ const f = t(lang).form;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     gap: 0.5rem;
   }
-  .quick select,
   .quick input {
     min-height: 52px;
     padding: 0.7rem 0.9rem;
@@ -50,7 +48,6 @@ const f = t(lang).form;
     color: var(--ink);
     min-width: 0;
   }
-  .quick select:focus,
   .quick input:focus {
     outline: none;
     border-color: var(--petrol);

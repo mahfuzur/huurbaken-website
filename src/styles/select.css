@@ -1,0 +1,110 @@
+/* Headless UI Listbox styling. Global on purpose: the options panel is
+   portalled to <body>, outside any component's scoped styles. */
+.hb-select__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 50px;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.hb-select--lg .hb-select__button {
+  min-height: 52px;
+  border-radius: 12px;
+}
+.hb-select__button:hover {
+  border-color: #c4b9a5;
+}
+.hb-select__button:focus-visible,
+.hb-select__button[data-open] {
+  outline: none;
+  border-color: var(--petrol);
+  box-shadow: 0 0 0 4px rgb(31 92 99 / 0.15);
+}
+.hb-select__button[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.hb-select__value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hb-select__value.is-placeholder {
+  color: var(--stone);
+}
+.hb-select__chevron,
+.hb-select__check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hb-select__chevron {
+  color: var(--stone);
+  transition: transform 0.18s ease;
+}
+.hb-select__button[data-open] .hb-select__chevron {
+  transform: rotate(180deg);
+}
+
+.hb-select__options {
+  z-index: 80;
+  width: var(--button-width);
+  min-width: 200px;
+  max-height: min(20rem, var(--anchor-max-height, 20rem));
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-family: var(--font-body);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.hb-select__options:focus {
+  outline: none;
+}
+.hb-select__options[data-closed] {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.hb-select__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 0.975rem;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+}
+.hb-select__option[data-focus] {
+  background: var(--sand);
+}
+.hb-select__option[data-selected] {
+  font-weight: 700;
+  color: var(--petrol);
+}
+.hb-select__check {
+  visibility: hidden;
+}
+.hb-select__option[data-selected] .hb-select__check {
+  visibility: visible;
+}
