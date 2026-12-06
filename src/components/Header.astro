@@ -59,7 +59,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   const label = document.querySelector<HTMLElement>('[data-menu-label]');
-  const desktop = matchMedia('(min-width: 961px)');
+  const desktop = matchMedia('(min-width: 1121px)');
 
   // Mobile menu. While it is open the page behind it is inert, Tab cycles
   // through the menu (links, CTA, language switch, close button), the page
@@ -156,6 +156,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     font-weight: 600;
     font-size: 0.975rem;
     text-decoration: none;
+    white-space: nowrap;
   }
   .site-nav__list a:hover {
     background: var(--sand);
@@ -202,6 +203,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     min-height: 44px;
     padding: 0.6rem 1.2rem;
     font-size: 0.95rem;
+    white-space: nowrap;
   }
   .menu-toggle {
     display: none;
@@ -227,7 +229,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     line-height: 0;
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1120px) {
     /* backdrop-filter would make the fixed menu panel position against the header */
     .site-header.is-open {
       backdrop-filter: none;
@@ -280,6 +282,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
       border-bottom: 1px solid var(--line);
       font-family: var(--font-display);
       font-size: 1.5rem;
+      white-space: normal;
     }
     .site-nav__list a:hover,
     .site-nav__list a[aria-current='page'] {
