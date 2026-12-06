@@ -37,7 +37,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
           l === lang ? (
             <span class="lang-switch__item is-active" aria-current="true" title={names[l]}>{l.toUpperCase()}</span>
           ) : (
-            <a class="lang-switch__item" href={href(l, route)} hreflang={l} lang={l} title={names[l]} data-lang-link={l}>
+            <a class="lang-switch__item" href={href(l, route)} hreflang={l} lang={l} title={names[l]} data-lang-link={l} data-keep-query>
               <span class="visually-hidden">{names[l]}: </span>{l.toUpperCase()}
             </a>
           )
@@ -107,10 +107,27 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
   const onScroll = () => header?.classList.toggle('is-scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  // Remember an explicit language choice so the root URL respects it next time.
-  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) =>
-    a.addEventListener('click', () => { try { localStorage.setItem('hb-lang', a.dataset.langLink ?? ''); } catch {} }),
-  );
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach((a) => {
+    // Carry the query string and hash to the twin page (?ref= on the thank-you
+    // page, ?type=&postcode= on the sell page). Without JS the plain link works.
+    const base = a.href;
+    const carry = () => {
+      if (a.dataset.keepQuery === undefined) return;
+      const url = new URL(base);
+      url.search = location.search;
+      url.hash = location.hash;
+      a.href = url.href;
+    };
+    carry();
+    a.addEventListener('pointerdown', carry);
+    a.addEventListener('focus', carry);
+    // Remember an explicit language choice so the root URL respects it next time.
+    a.addEventListener('click', () => {
+      carry();
+      try { localStorage.setItem('hb-lang', a.dataset.langLink ?? ''); } catch {}
+    });
+  });
 </script>
 
 <style>
@@ -172,6 +189,10 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     display: flex;
     align-items: center;
     gap: 0.75rem;
+  }
+  /* 404: no nav, so the actions take the free space themselves */
+  .site-header__logo + .site-header__actions {
+    margin-left: auto;
   }
   .lang-switch {
     display: inline-flex;
