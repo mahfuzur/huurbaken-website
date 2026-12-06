@@ -114,7 +114,7 @@ const en = {
       summary: 'Please correct the highlighted fields.',
       network: 'Your request could not be sent. Please try again, or call us on {phone}.',
     },
-    demoNote: 'Demo mode: your test data stays in this browser and is not sent anywhere.',
+    demoNote: 'Demo mode: no form key is configured, so nothing is sent or stored. Submitting opens the thank-you page.',
     secure: 'Your details are only used to contact you about your property. We never share them.',
   },
 

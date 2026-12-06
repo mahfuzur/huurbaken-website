@@ -200,11 +200,6 @@ export function initLeadForm(form: HTMLFormElement) {
       } else {
         await new Promise((r) => setTimeout(r, 600));
       }
-      try {
-        const store = JSON.parse(localStorage.getItem('hb-leads') ?? '[]');
-        store.push(lead);
-        localStorage.setItem('hb-leads', JSON.stringify(store.slice(-20)));
-      } catch {}
       location.assign(thanks);
     } catch {
       summary.textContent = m.network;

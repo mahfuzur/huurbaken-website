@@ -115,7 +115,7 @@ const nl: Dict = {
       summary: 'Controleer de gemarkeerde velden.',
       network: 'Uw aanvraag kon niet worden verstuurd. Probeer het opnieuw of bel ons op {phone}.',
     },
-    demoNote: 'Demomodus: uw testgegevens blijven in deze browser en worden nergens naartoe gestuurd.',
+    demoNote: 'Demomodus: er is geen formuliersleutel ingesteld, dus er wordt niets verstuurd of opgeslagen. Na verzenden ziet u de bedankpagina.',
     secure: 'Wij gebruiken uw gegevens alleen om contact met u op te nemen over uw pand. Wij delen ze nooit.',
   },
 
