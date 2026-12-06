@@ -1,0 +1,8 @@
+---
+// Initials placeholder for a team member (no portrait photos: the people are fictional).
+interface Props { name: string; class?: string }
+const { name, class: cls } = Astro.props;
+const words = name.replace(/[^\p{L} ]/gu, '').split(' ').filter(Boolean);
+const initials = (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+---
+<span class={cls} aria-hidden="true">{initials}</span>

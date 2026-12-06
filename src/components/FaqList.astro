@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
-interface Props { items: { q: string; a: string }[]; schema?: boolean }
-const { items, schema = false } = Astro.props;
+interface Props { items: { q: string; a: string }[]; schema?: boolean; openFirst?: boolean }
+const { items, schema = false, openFirst = true } = Astro.props;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -10,7 +10,7 @@ const ld = {
 ---
 <div class="faq">
   {items.map((item, i) => (
-    <details class="faq__item" open={i === 0}>
+    <details class="faq__item" open={openFirst && i === 0}>
       <summary>
         <span>{item.q}</span>
         <Icon name="chevron" class="faq__chev" />
