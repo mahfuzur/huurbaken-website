@@ -1,8 +1,7 @@
 ---
-import Icon, { type IconName } from '../components/Icon.astro';
+import Icon from '../components/Icon.astro';
 import Picture from '../components/Picture.astro';
 import QuickForm from '../components/QuickForm.astro';
-import FaqList from '../components/FaqList.astro';
 import LeadForm from '../components/LeadForm.astro';
 import { t, fmt, href, type Lang } from '../i18n';
 
@@ -10,10 +9,9 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t(lang);
 const h = d.home;
-const initials = (n: string) => {
-  const w = n.replace(/[^\p{L} ]/gu, '').split(' ').filter(Boolean);
-  return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
-};
+const ex = h.example;
+// Machine-readable dates for the worked-example timeline (same order as ex.timeline).
+const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '2026-03-26', '2026-04-22'];
 ---
 <!-- Hero -->
 <section class="hero">
@@ -28,43 +26,93 @@ const initials = (n: string) => {
       <QuickForm lang={lang} />
     </div>
     <div class="hero__media">
-      <Picture name="apartments" alt={h.heroImageAlt} eager class="hero__img" sizes="(min-width: 960px) 45vw, 100vw" />
-      <div class="hero__badge" aria-hidden="true">
-        <span class="hero__badge-stars">
-          {[1, 2, 3, 4, 5].map(() => <Icon name="star" size={16} filled />)}
-        </span>
-        <strong>{h.stats[3].value}</strong>
-        <span>{h.stats[3].label}</span>
-      </div>
-      <div class="hero__beacon" aria-hidden="true"><span></span></div>
+      <Picture name="altbau-corner" alt={h.heroImageAlt} eager class="hero__img" sizes="(min-width: 961px) 42vw, 100vw" />
     </div>
   </div>
 </section>
 
-<!-- Stats -->
-<section class="stats section--ink">
+<!-- Worked example: how one offer is built -->
+<section class="section section--sand example" id="example" aria-labelledby="example-title">
   <div class="container">
-    <dl class="stats__grid">
-      {h.stats.map((s) => (
-        <div class="stats__item">
-          <dt>{s.label}</dt>
-          <dd>{s.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <header class="example__head" data-reveal>
+      <div>
+        <p class="eyebrow">{ex.label}</p>
+        <h2 id="example-title">{ex.title}</h2>
+        <p class="lead">{ex.intro}</p>
+      </div>
+      <dl class="example__facts">
+        {ex.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+      </dl>
+    </header>
+
+    <div class="example__grid">
+      <div class="receipt" data-reveal>
+        <table class="receipt__table">
+          <caption>{ex.calcTitle}</caption>
+          <thead class="visually-hidden">
+            <tr><th scope="col">{ex.colItem}</th><th scope="col">{ex.colAmount}</th></tr>
+          </thead>
+          <tbody>
+            {ex.rows.map((r) => (
+              <tr class:list={[{ 'is-minus': r.amount.startsWith('−') }]}>
+                <th scope="row">{r.label}<span class="receipt__detail">{r.detail}</span></th>
+                <td>{r.amount}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr class="receipt__total">
+              <th scope="row">{ex.offerLabel}<span class="receipt__detail">{ex.offerNote}</span></th>
+              <td>{ex.offerAmount}</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <table class="receipt__table receipt__table--costs">
+          <caption>{ex.costsTitle}</caption>
+          <thead class="visually-hidden">
+            <tr><th scope="col">{ex.colItem}</th><th scope="col">{ex.colAmount}</th></tr>
+          </thead>
+          <tbody>
+            {ex.costs.map((c) => (
+              <tr><th scope="row">{c.label}<span class="receipt__detail">{c.detail}</span></th><td>{c.value}</td></tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr class="receipt__payout">
+              <th scope="row">{ex.payoutLabel}<span class="receipt__detail">{ex.payoutNote}</span></th>
+              <td>{ex.payoutAmount}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="example__time">
+        <h3>{ex.timelineTitle}</h3>
+        <ol class="dates" data-reveal-stagger>
+          {ex.timeline.map((s, i) => (
+            <li class:list={['dates__item', { 'is-last': i === ex.timeline.length - 1 }]}>
+              <time datetime={timelineIso[i]}>{s.date}</time>
+              <span>{s.text}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="dates__note">{ex.timelineNote}</p>
+        <a class="link-arrow" href={href(lang, 'how')}>{ex.link}<Icon name="arrow" /></a>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- Problem vs. Huurbaken -->
+<!-- The usual way vs. Huurbaken -->
 <section class="section">
   <div class="container compare">
-    <div class="compare__intro">
-      <p class="eyebrow">{h.problem.eyebrow}</p>
+    <div class="compare__intro" data-reveal>
       <h2>{h.problem.title}</h2>
       <p class="lead">{h.problem.text}</p>
       <a class="btn btn--petrol" href={href(lang, 'sell')}>{d.nav.cta}<Icon name="arrow" /></a>
     </div>
-    <div class="compare__table-wrap">
+    <div class="compare__table-wrap" data-reveal>
       <table class="compare__table">
         <thead>
           <tr>
@@ -87,110 +135,34 @@ const initials = (n: string) => {
   </div>
 </section>
 
-<!-- Steps -->
-<section class="section section--sand">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">{h.stepsEyebrow}</p>
-      <h2>{h.stepsTitle}</h2>
-    </div>
-    <ol class="steps">
-      {h.steps.map((s, i) => (
-        <li class="steps__item">
-          <span class="steps__num">{i + 1}</span>
-          <h3>{s.title}</h3>
-          <p>{s.text}</p>
-        </li>
-      ))}
-    </ol>
-    <a class="link-arrow" href={href(lang, 'how')}>{h.stepsLink}<Icon name="arrow" /></a>
-  </div>
-</section>
-
 <!-- What we buy -->
-<section class="section">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">{h.buyEyebrow}</p>
-      <h2>{h.buyTitle}</h2>
+<section class="section section--ink buy">
+  <div class="container buy__grid">
+    <div class="buy__media">
+      <Picture name="brick-street" alt={h.buyImageAlt} class="buy__img" sizes="(min-width: 961px) 45vw, 100vw" />
+      <Picture name="brick-house" alt={h.buyImage2Alt} class="buy__img2" sizes="(min-width: 961px) 22vw, 1px" />
     </div>
-    <div class="buy">
-      {h.buy.map((b) => (
-        <article class="buy__card">
-          <Picture name={b.img} alt={b.alt} class="buy__img" sizes="(min-width: 1100px) 280px, (min-width: 640px) 50vw, 100vw" />
-          <div class="buy__body">
-            <h3>{b.title}</h3>
-            <p>{b.text}</p>
+    <div class="buy__copy">
+      <h2 data-reveal>{h.buyTitle}</h2>
+      <p class="buy__text" data-reveal>{h.buyText}</p>
+      <dl class="buy__list" data-reveal-stagger>
+        {h.buy.map((b) => (
+          <div>
+            <dt>{b.title}</dt>
+            <dd>{b.text}</dd>
           </div>
-        </article>
-      ))}
+        ))}
+      </dl>
     </div>
-  </div>
-</section>
-
-<!-- Why -->
-<section class="section section--ink why">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">{h.whyEyebrow}</p>
-      <h2>{h.whyTitle}</h2>
-    </div>
-    <div class="why__grid">
-      {h.why.map((w) => (
-        <div class="why__item">
-          <span class="why__icon"><Icon name={w.icon as IconName} /></span>
-          <h3>{w.title}</h3>
-          <p>{w.text}</p>
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
-
-<!-- Reviews -->
-<section class="section">
-  <div class="container">
-    <div class="section-head section-head--center">
-      <p class="eyebrow">{h.reviewsEyebrow}</p>
-      <h2>{h.reviewsTitle}</h2>
-    </div>
-    <div class="reviews">
-      {h.reviews.map((r) => (
-        <figure class="review">
-          <span class="review__stars" aria-hidden="true">{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={18} filled />)}</span>
-          <blockquote><p>“{r.quote}”</p></blockquote>
-          <figcaption>
-            <span class="review__avatar" aria-hidden="true">{initials(r.name)}</span>
-            <span><strong>{r.name}</strong><br />{r.meta}</span>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
-  </div>
-</section>
-
-<!-- FAQ preview -->
-<section class="section section--sand">
-  <div class="container faq-preview">
-    <div>
-      <p class="eyebrow">{h.faqEyebrow}</p>
-      <h2>{h.faqTitle}</h2>
-      <a class="link-arrow" href={href(lang, 'faq')}>{h.faqLink}<Icon name="arrow" /></a>
-    </div>
-    <FaqList items={d.faq.items.slice(0, 4)} />
   </div>
 </section>
 
 <!-- Lead form -->
 <section class="section offer" id="offer">
   <div class="container offer__grid">
-    <div class="offer__copy">
-      <p class="eyebrow">{d.sell.eyebrow}</p>
+    <div class="offer__copy" data-reveal>
       <h2>{h.ctaTitle}</h2>
       <p class="lead">{h.ctaText}</p>
-      <ul class="check-list">
-        {d.sell.next.map((n) => <li><Icon name="check" />{n}</li>)}
-      </ul>
       <p class="offer__call">
         <Icon name="phone" size={20} />
         <span set:html={fmt(h.ctaCall, { phone: `<a href="tel:${d.company.phoneHref}">${d.company.phone}</a>` })} />
@@ -201,6 +173,12 @@ const initials = (n: string) => {
 </section>
 
 <style>
+  h2,
+  h3,
+  dt {
+    hyphens: auto;
+  }
+
   /* Hero */
   .hero {
     position: relative;
@@ -210,7 +188,7 @@ const initials = (n: string) => {
   }
   .hero__grid {
     display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
   }
@@ -239,15 +217,13 @@ const initials = (n: string) => {
     gap: 0.45rem;
   }
   .hero__usps :global(svg) {
+    flex: none;
     color: var(--paper);
     background: var(--petrol);
     border-radius: 50%;
     padding: 3px;
     width: 20px;
     height: 20px;
-  }
-  .hero__media {
-    position: relative;
   }
   .hero__media :global(.hero__img) {
     width: 100%;
@@ -256,90 +232,184 @@ const initials = (n: string) => {
     border-radius: 200px 200px var(--radius-lg) var(--radius-lg);
     box-shadow: var(--shadow);
   }
-  .hero__badge {
-    position: absolute;
-    left: -1.5rem;
-    bottom: 2rem;
+
+  /* Worked example */
+  .example__head {
     display: grid;
-    gap: 0.1rem;
-    padding: 1rem 1.25rem;
-    background: var(--paper);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: end;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .example__head .lead {
+    margin-bottom: 0;
+  }
+  .example__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .example__facts div {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--sand-200);
+  }
+  .example__facts dt {
     font-size: 0.875rem;
     color: var(--stone);
   }
-  .hero__badge strong {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    color: var(--ink);
-    line-height: 1.1;
-  }
-  .hero__badge-stars {
-    display: flex;
-    gap: 2px;
-    color: var(--amber);
-  }
-  .hero__beacon {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    width: 64px;
-    height: 64px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: rgb(14 42 47 / 0.55);
-    backdrop-filter: blur(6px);
-  }
-  .hero__beacon span {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--amber);
-    box-shadow: 0 0 0 0 rgb(232 163 61 / 0.7);
-    animation: beacon 2.4s ease-out infinite;
-  }
-  @keyframes beacon {
-    0% { box-shadow: 0 0 0 0 rgb(232 163 61 / 0.7); }
-    70% { box-shadow: 0 0 0 18px rgb(232 163 61 / 0); }
-    100% { box-shadow: 0 0 0 0 rgb(232 163 61 / 0); }
-  }
-
-  /* Stats */
-  .stats {
-    padding-block: clamp(2.25rem, 4vw, 3rem);
-  }
-  .stats__grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.5rem;
+  .example__facts dd {
     margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
-  .stats__item {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0.2rem;
-    padding-left: 1.25rem;
-    border-left: 2px solid rgb(232 163 61 / 0.5);
+  .example__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
   }
-  .stats dd {
-    margin: 0;
+  .receipt {
+    background: var(--paper);
+    border-radius: var(--radius);
+    border-top: 4px solid var(--ink);
+    box-shadow: var(--shadow-sm);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    display: grid;
+    gap: 2rem;
+  }
+  .receipt__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .receipt__table caption {
+    text-align: left;
     font-family: var(--font-display);
-    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    font-size: 1.3rem;
+    font-weight: 600;
+    padding-bottom: 0.6rem;
+  }
+  .receipt__table th,
+  .receipt__table td {
+    padding: 0.8rem 0;
+    border-bottom: 1px dashed var(--line);
+    vertical-align: top;
+    text-align: left;
+  }
+  .receipt__table tbody th {
+    font-weight: 600;
+    padding-right: 1rem;
+  }
+  .receipt__table td {
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .receipt__detail {
+    display: block;
+    font-family: var(--font-body);
+    margin-top: 0.15rem;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--stone);
+  }
+  .receipt__table .is-minus td {
+    color: var(--brick);
+  }
+  .receipt__total th,
+  .receipt__total td {
+    border-top: 2px solid var(--ink);
+    border-bottom: 0;
+    padding-top: 1rem;
+  }
+  .receipt__total th {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+  .receipt__total td {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
     font-weight: 600;
     line-height: 1.1;
-    color: var(--paper);
   }
-  .stats dt {
-    color: rgb(255 253 248 / 0.72);
+  .receipt__table--costs tbody td {
+    color: var(--petrol);
+    font-size: 1.1rem;
+  }
+  .receipt__payout th,
+  .receipt__payout td {
+    border-bottom: 0;
+    background: var(--amber-100);
+    padding: 0.9rem 1rem;
+  }
+  .receipt__payout th {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+  .receipt__payout td {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 1.15rem;
+  }
+  .receipt__payout .receipt__detail {
+    color: var(--ink);
+  }
+  .example__time h3 {
+    margin-bottom: 1.25rem;
+  }
+  .dates {
+    list-style: none;
+    margin: 0 0 1.25rem;
+    padding: 0;
+  }
+  .dates__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0 0 1.1rem 1.5rem;
+  }
+  .dates__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--petrol);
+  }
+  .dates__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: calc(0.5em + 13px);
+    bottom: 0.1rem;
+    border-left: 1px solid var(--field);
+  }
+  .dates__item.is-last::before {
+    background: var(--amber);
+    border-color: var(--amber-600);
+  }
+  .dates time {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .dates__item.is-last span {
+    font-weight: 700;
+  }
+  .dates__note {
+    color: var(--stone);
     font-size: 0.95rem;
   }
 
   /* Compare */
   .compare {
     display: grid;
-    grid-template-columns: 0.85fr 1.15fr;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: clamp(2rem, 5vw, 4rem);
     align-items: center;
   }
@@ -366,9 +436,7 @@ const initials = (n: string) => {
     border-bottom: 0;
   }
   .compare__table thead th {
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.95rem;
     color: var(--stone);
   }
   .compare__table thead th.is-us {
@@ -395,174 +463,61 @@ const initials = (n: string) => {
     background: var(--petrol-50);
   }
 
-  /* Steps */
-  .steps {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 2.5rem;
+  /* What we buy */
+  .buy__grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-    counter-reset: step;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
   }
-  .steps__item {
-    position: relative;
-    background: var(--paper);
-    border-radius: var(--radius);
-    padding: 1.75rem 1.5rem 1.5rem;
-    border: 1px solid var(--sand-200);
-  }
-  .steps__item p {
-    margin: 0;
-    color: var(--stone);
-  }
-  .steps__num {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-bottom: 1.1rem;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--amber);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.25rem;
-  }
-  .steps__item:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 49px;
-    right: -1.25rem;
-    width: 1.25rem;
-    border-top: 2px dashed var(--line);
-  }
-
-  /* Buy */
-  .buy {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-  }
-  .buy__card {
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--sand);
-    display: flex;
-    flex-direction: column;
-  }
-  .buy__card :global(.buy__img) {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    transition: transform 0.4s ease;
-  }
-  .buy__card:hover :global(.buy__img) {
-    transform: scale(1.04);
-  }
-  .buy__body {
-    position: relative;
-    padding: 1.4rem 1.4rem 1.5rem;
-    background: var(--sand);
-  }
-  .buy__body p {
-    margin: 0;
-    color: var(--stone);
-    font-size: 0.975rem;
-  }
-
-  /* Why */
-  .why__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: rgb(255 253 248 / 0.12);
-    border: 1px solid rgb(255 253 248 / 0.12);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-  .why__item {
-    background: var(--ink);
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-  }
-  .why__item p {
-    margin: 0;
-    color: rgb(255 253 248 / 0.72);
-  }
-  .why__icon {
-    display: inline-grid;
-    place-items: center;
-    width: 50px;
-    height: 50px;
-    margin-bottom: 1.2rem;
-    border-radius: 14px;
-    background: rgb(232 163 61 / 0.14);
-    color: var(--amber);
-  }
-  .why h2 {
+  .buy h2 {
     color: var(--paper);
   }
-
-  /* Reviews */
-  .reviews {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
+  .buy__media {
+    position: relative;
+    padding-bottom: 4.5rem;
   }
-  .review {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1.75rem;
-    border: 1px solid var(--line);
+  .buy__media :global(.buy__img) {
+    width: 88%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  .buy__media :global(.buy__img2) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 44%;
+    aspect-ratio: 1;
+    object-fit: cover;
     border-radius: var(--radius);
-    background: var(--paper);
+    border: 6px solid var(--ink);
   }
-  .review__stars {
-    display: flex;
-    gap: 2px;
+  .buy__text {
+    color: rgb(255 253 248 / 0.78);
+    max-width: 52ch;
+  }
+  .buy__list {
+    margin: 2rem 0 0;
+    border-top: 1px solid rgb(255 253 248 / 0.2);
+  }
+  .buy__list div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 1.25rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgb(255 253 248 / 0.2);
+  }
+  .buy__list dt {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.3;
     color: var(--amber);
   }
-  .review blockquote {
+  .buy__list dd {
     margin: 0;
-    flex: 1;
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    line-height: 1.5;
-    font-variation-settings: 'opsz' 24;
-  }
-  .review blockquote p {
-    margin: 0;
-  }
-  .review figcaption {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    font-size: 0.9rem;
-    color: var(--stone);
-  }
-  .review figcaption strong {
-    color: var(--ink);
-  }
-  .review__avatar {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--petrol-50);
-    color: var(--petrol);
-    font-weight: 800;
-  }
-
-  /* FAQ preview */
-  .faq-preview {
-    display: grid;
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: start;
+    color: rgb(255 253 248 / 0.78);
   }
 
   /* Offer */
@@ -573,16 +528,13 @@ const initials = (n: string) => {
   }
   .offer__grid {
     display: grid;
-    grid-template-columns: 0.85fr 1.15fr;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: start;
   }
   .offer__copy {
     position: sticky;
     top: calc(var(--header-h) + 2rem);
-  }
-  .offer__copy .check-list {
-    margin: 1.75rem 0;
   }
   .offer__call {
     display: flex;
@@ -595,84 +547,175 @@ const initials = (n: string) => {
   }
 
   @media (max-width: 1080px) {
-    .steps {
-      grid-template-columns: repeat(2, 1fr);
+    .example__head,
+    .example__grid {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .steps__item::after {
-      display: none;
-    }
-    .buy {
-      grid-template-columns: repeat(2, 1fr);
+    .example__facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   @media (max-width: 960px) {
     .hero__grid,
     .compare,
-    .faq-preview,
+    .buy__grid,
     .offer__grid {
-      grid-template-columns: 1fr;
-    }
-    .hero__media {
-      max-width: 520px;
+      grid-template-columns: minmax(0, 1fr);
     }
     .hero__media :global(.hero__img) {
-      aspect-ratio: 5 / 4;
-      border-radius: 160px 160px var(--radius-lg) var(--radius-lg);
-    }
-    .hero__badge {
-      left: 1rem;
-    }
-    .stats__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .why__grid,
-    .reviews {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      aspect-ratio: 16 / 9;
+      object-position: 50% 35%;
+      border-radius: 140px 140px var(--radius-lg) var(--radius-lg);
     }
     .offer__copy {
       position: static;
     }
-  }
-  @media (max-width: 640px) {
-    .steps,
-    .buy,
-    .why__grid,
-    .reviews {
-      grid-template-columns: minmax(0, 1fr);
+    .buy__media {
+      padding-bottom: 0;
     }
-    /* Comparison table becomes stacked cards */
-    .compare__table thead {
+    .buy__media :global(.buy__img) {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+    .buy__media :global(.buy__img2) {
       display: none;
     }
+  }
+  @media (max-width: 640px) {
+    .section {
+      padding-block: 3rem;
+    }
+    .hero__media :global(.hero__img) {
+      aspect-ratio: 5 / 2;
+      border-radius: 100px 100px var(--radius) var(--radius);
+    }
+    .dates__item {
+      grid-template-columns: 4.6rem minmax(0, 1fr);
+      gap: 0.6rem;
+      padding-left: 1.25rem;
+      font-size: 0.975rem;
+    }
+    /* The intro and the receipt already carry these facts; on phones the strip only adds length. */
+    .example__facts {
+      display: none;
+    }
+    .buy__media {
+      display: none;
+    }
+    .buy__list div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+    /* Receipt: in the calculation the amount sits top-right beside the label and the detail
+       line runs full width below; cost and payout rows stack, because their values are words. */
+    .receipt__table tr {
+      display: block;
+      position: relative;
+      border-bottom: 1px dashed var(--line);
+    }
+    .receipt__table th,
+    .receipt__table td {
+      display: block;
+      border: 0;
+    }
+    .receipt__table td {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+    .receipt__table tbody th,
+    .receipt__table tfoot th {
+      padding-right: 8rem;
+    }
+    .receipt__table tbody .receipt__detail,
+    .receipt__total .receipt__detail {
+      margin-right: -8rem;
+    }
+    .receipt__total {
+      border-top: 2px solid var(--ink);
+    }
+    .receipt__total td {
+      padding-top: 1rem;
+    }
+    .receipt__table tfoot .receipt__payout th {
+      padding: 0.8rem 0 0;
+    }
+    .receipt__payout td {
+      position: static;
+      text-align: left;
+      padding: 0.1rem 0 0.8rem;
+    }
+    .receipt__table tr.receipt__payout,
+    .receipt__table tr.receipt__total {
+      border-bottom: 0;
+    }
+    .receipt__payout {
+      margin-top: 0.75rem;
+      padding: 0.25rem 1rem;
+      background: var(--amber-100);
+      border-radius: var(--radius-sm);
+    }
+    .receipt__payout th,
+    .receipt__payout td {
+      background: none;
+    }
+    .receipt__payout td {
+      font-size: 1.3rem;
+    }
+  }
+  /* On small phones the hero photo would be a thin strip below the form; the quick form leads instead. */
+  @media (max-width: 480px) {
+    .hero__media {
+      display: none;
+    }
+  }
+  @media (max-width: 400px) {
+    .receipt {
+      padding-inline: 1rem;
+    }
+    .receipt__table tbody th,
+    .receipt__table tfoot th {
+      padding-right: 6.75rem;
+    }
+    .receipt__table tbody .receipt__detail,
+    .receipt__total .receipt__detail {
+      margin-right: -6.75rem;
+    }
+    .receipt__table tbody td {
+      font-size: 0.95rem;
+    }
+    .receipt__table tfoot .receipt__payout th {
+      padding-right: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    /* Comparison table: column heads once, then each row as label + two side-by-side cells. */
     .compare__table,
-    .compare__table tbody,
-    .compare__table tr,
-    .compare__table th,
-    .compare__table td {
+    .compare__table thead,
+    .compare__table tbody {
       display: block;
     }
     .compare__table tr {
-      border-bottom: 1px solid var(--line);
-      padding: 0.5rem 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .compare__table tbody tr:last-child {
-      border-bottom: 0;
+    .compare__table thead td {
+      display: none;
     }
     .compare__table th,
     .compare__table td {
-      border: 0;
-      padding: 0.35rem 1.1rem;
+      padding: 0.6rem 0.9rem;
     }
-    .compare__table td::before {
-      content: attr(data-label) ': ';
-      font-weight: 600;
-      color: var(--stone);
+    .compare__table tbody th {
+      grid-column: 1 / -1;
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .compare__table tbody td {
+      font-size: 0.925rem;
     }
     .compare__table td.is-us {
       background: none;
-    }
-    .compare__table td.is-us::before {
-      color: var(--petrol);
     }
   }
 </style>

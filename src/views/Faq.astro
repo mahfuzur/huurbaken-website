@@ -7,7 +7,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t(lang);
 ---
-<PageHero eyebrow={d.faq.eyebrow} title={d.faq.h1} lead={d.faq.lead} />
+<PageHero title={d.faq.h1} lead={d.faq.lead} />
 <section class="section">
   <div class="container faq-page">
     <FaqList items={d.faq.items} schema />
