@@ -1,7 +1,7 @@
-// Generates the Huurbaken brand kit: logo SVGs (wordmark converted to paths,
-// so the files render identically without the font installed), favicon.svg,
-// favicon.ico, and PNG app icons. Output goes to /brand, the only committed
-// copy; scripts/copy-brand.mjs copies it into /public at dev/build time.
+// Generates the Huurbaken brand kit into /brand: logo SVGs (wordmark outlined
+// to paths, so the files render identically without the font installed),
+// favicon.svg, favicon.ico, PNG app icons and the social preview image.
+// The site serves copies made at build time by scripts/copy-brand.mjs.
 // Run: npm run brand
 import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -9,70 +9,72 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import opentype from 'opentype.js';
 import sharp from 'sharp';
+import { colors, mark, favicon16, favicon32, markBody, smallBody } from '../src/brand/mark.mjs';
 
 const require = createRequire(import.meta.url);
+const brandDir = fileURLToPath(new URL('../brand/', import.meta.url));
 
-export const colors = {
-  ink: '#0E2A2F',
-  petrol: '#1F5C63',
-  amber: '#E8A33D',
-  brick: '#B5543B',
-  sand: '#F5EFE4',
-  paper: '#FFFDF8',
-  stone: '#5B6B6E',
+const loadFont = (file) => {
+  const buf = readFileSync(require.resolve(`@fontsource/fraunces/files/${file}`));
+  return opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 };
+const fraunces600 = loadFont('fraunces-latin-600-normal.woff');
 
-// ── The mark: a gable roof over two walls joined by a beam (house + "H"),
-//    with the beacon light ("baken") glowing under the roof.
-const markShapes = ({ stroke, beacon }) => `
-    <path d="M13 31 32 14.5 51 31" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M20 26.5V50M44 26.5V50M20 39H44" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="32" cy="28.5" r="4.6" fill="${beacon}"/>`;
+// opentype.js 2's own toPathData() occasionally prints "NaN" when rounding
+// (seen with x offsets), so serialise the commands ourselves.
+const num = (n) => String(+n.toFixed(2));
+const pathData = (font, str, x, y, size) =>
+  font
+    .getPath(str, x, y, size, { kerning: true })
+    .commands.map((c) => {
+      if (c.type === 'M' || c.type === 'L') return `${c.type}${num(c.x)} ${num(c.y)}`;
+      if (c.type === 'Q') return `Q${num(c.x1)} ${num(c.y1)} ${num(c.x)} ${num(c.y)}`;
+      if (c.type === 'C') return `C${num(c.x1)} ${num(c.y1)} ${num(c.x2)} ${num(c.y2)} ${num(c.x)} ${num(c.y)}`;
+      return 'Z';
+    })
+    .join('');
 
-const tile = (bg) => `<rect width="64" height="64" rx="15" fill="${bg}"/>`;
-
-const markSvg = ({ bg = colors.petrol, stroke = colors.paper, beacon = colors.amber } = {}) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Huurbaken">
-  <title>Huurbaken</title>
-  ${bg ? tile(bg) : ''}${markShapes({ stroke, beacon })}
+const svgDoc = (viewBox, body, { label = 'Huurbaken' } = {}) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img" aria-label="${label}">
+  <title>${label}</title>
+  ${body}
 </svg>
 `;
 
-// ── Wordmark: "huurbaken" in Fraunces SemiBold, outlined.
-const fontFile = require.resolve('@fontsource/fraunces/files/fraunces-latin-600-normal.woff');
-const buf = readFileSync(fontFile);
-const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+// ── Wordmark: "huurbaken" in Fraunces SemiBold, outlined. Sized so the
+//    ascenders top out level with the ridge of the roof and the baseline sits
+//    on the foot of the walls; the beacon is the only thing above the word.
 const WORD = 'huurbaken';
-const FONT_SIZE = 46;
-const textPath = font.getPath(WORD, 0, 0, FONT_SIZE, { kerning: true });
-const bb = textPath.getBoundingBox();
-const textW = bb.x2 - bb.x1;
-const textH = bb.y2 - bb.y1;
+const RIDGE_TOP = 20; // roof apex (22.5) minus half the stroke
+const FOOT = 55; // wall ends (53) plus most of the round cap
+const ascender = fraunces600.charToGlyph('h').getBoundingBox().y2 / fraunces600.unitsPerEm;
+const FONT_SIZE = +((FOOT - RIDGE_TOP) / ascender).toFixed(2);
+const GAP = 15;
+const probe = fraunces600.getPath(WORD, 0, 0, FONT_SIZE, { kerning: true }).getBoundingBox();
+const textX = mark.size + GAP - probe.x1;
+const wordD = pathData(fraunces600, WORD, textX, FOOT, FONT_SIZE);
+const LOGO_W = Math.ceil(mark.size + GAP + (probe.x2 - probe.x1) + 1);
 
-const GAP = 16;
-const MARK = 64;
-const W = Math.ceil(MARK + GAP + textW + 2);
-const H = MARK;
-// Baseline so the x-height optically centres on the mark.
-const baseline = (H + textH) / 2 - (bb.y2) + 0;
-const tx = MARK + GAP - bb.x1;
-const textD = font.getPath(WORD, tx, baseline, FONT_SIZE, { kerning: true }).toPathData(2);
-
-const logoSvg = ({ word = colors.ink, bg = colors.petrol, stroke = colors.paper, beacon = colors.amber } = {}) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Huurbaken">
-  <title>Huurbaken</title>
-  ${bg ? tile(bg) : ''}${markShapes({ stroke, beacon })}
-  <path d="${textD}" fill="${word}"/>
-</svg>
-`;
+const logoBody = ({ word = colors.ink, ...m } = {}) => `${markBody(m)}\n  <path d="${wordD}" fill="${word}"/>`;
 
 const files = {
-  'huurbaken-logo.svg': logoSvg(),
-  'huurbaken-logo-inverse.svg': logoSvg({ word: colors.paper, bg: null, stroke: colors.paper }),
-  'huurbaken-logo-mono.svg': logoSvg({ word: colors.ink, bg: null, stroke: colors.ink, beacon: colors.ink }),
-  'huurbaken-mark.svg': markSvg(),
-  'favicon.svg': markSvg(),
+  'huurbaken-logo.svg': svgDoc(`0 0 ${LOGO_W} 64`, logoBody()),
+  'huurbaken-logo-inverse.svg': svgDoc(`0 0 ${LOGO_W} 64`, logoBody({ word: colors.paper, tile: null })),
+  'huurbaken-logo-mono.svg': svgDoc(`0 0 ${LOGO_W} 64`, logoBody({ word: colors.ink, tile: null, line: colors.ink, light: colors.ink })),
+  'huurbaken-mark.svg': svgDoc('0 0 64 64', markBody()),
+  // Browser tabs draw this at 16 CSS px, so it uses the 16-px drawing (crisp at
+  // 1× and 2×). In dark mode a faint light rim keeps the tile from sinking into
+  // a dark tab bar.
+  'favicon.svg': svgDoc(
+    '0 0 16 16',
+    `<style>.rim{stroke-opacity:0}@media (prefers-color-scheme:dark){.rim{stroke-opacity:.3}}</style>\n  ${smallBody(favicon16, { rimClass: 'rim' })}`,
+  ),
 };
+
+// ── Raster helpers
+const raster = (svg, size, viewSize) =>
+  sharp(Buffer.from(svg), { density: (72 * size) / viewSize }).resize(size, size).png().toBuffer();
+const wrap = (size, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">${body}</svg>`;
 
 const ico = (pngs) => {
   // ICO container with embedded PNG images (supported by all current browsers).
@@ -96,27 +98,31 @@ const ico = (pngs) => {
   return Buffer.concat([header, ...pngs.map((p) => p.buf)]);
 };
 
-const png = (svg, size) => sharp(Buffer.from(svg), { density: 600 }).resize(size, size).png().toBuffer();
-
-const brandDir = fileURLToPath(new URL('../brand/', import.meta.url));
-await mkdir(brandDir, { recursive: true });
-
-for (const [name, svg] of Object.entries(files)) await writeFile(brandDir + name, svg);
-
-const mark = files['favicon.svg'];
-const icoPngs = await Promise.all([16, 32, 48].map(async (size) => ({ size, buf: await png(mark, size) })));
-await writeFile(brandDir + 'favicon.ico', ico(icoPngs));
-await writeFile(brandDir + 'apple-touch-icon.png', await png(markSvg(), 180));
-await writeFile(brandDir + 'icon-192.png', await png(mark, 192));
-await writeFile(brandDir + 'icon-512.png', await png(mark, 512));
 // Social preview: logo on sand.
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="${colors.sand}"/>
   <rect y="590" width="1200" height="40" fill="${colors.petrol}"/>
-  <g transform="translate(${(1200 - W * 2.4) / 2} 230) scale(2.4)">${logoSvg().replace(/^<svg[^>]*>|<\/svg>\s*$/g, '').replace(/<title>.*<\/title>/, '')}</g>
+  <g transform="translate(${(1200 - LOGO_W * 2.4) / 2} 230) scale(2.4)">${logoBody()}</g>
 </svg>`;
+
+// ── Write
+await mkdir(brandDir, { recursive: true });
+for (const [name, svg] of Object.entries(files)) await writeFile(brandDir + name, svg);
+
+const mark64 = wrap(64, markBody());
+// Tabs and taskbars: the pixel-grid drawings at 16 and 32 (with a faint rim,
+// since an .ico cannot follow the colour scheme), the full mark from 48 up.
+const icoPngs = [
+  { size: 16, buf: await raster(wrap(16, smallBody(favicon16, { rim: 0.22 })), 16, 16) },
+  { size: 32, buf: await raster(wrap(32, smallBody(favicon32, { rim: 0.22 })), 32, 32) },
+  { size: 48, buf: await raster(mark64, 48, 64) },
+];
+await writeFile(brandDir + 'favicon.ico', ico(icoPngs));
+// iOS rounds the corners itself and fills transparency with black, so this one is square.
+await writeFile(brandDir + 'apple-touch-icon.png', await raster(wrap(64, markBody({ square: true })), 180, 64));
+await writeFile(brandDir + 'icon-192.png', await raster(mark64, 192, 64));
+await writeFile(brandDir + 'icon-512.png', await raster(mark64, 512, 64));
 await writeFile(brandDir + 'og-image.png', await sharp(Buffer.from(og)).png().toBuffer());
 
-const all = [...Object.keys(files), 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.png'];
-
-console.log(`Brand kit written to brand/: ${all.length} files (logo ${W}×${H}).`);
+const count = Object.keys(files).length + 5;
+console.log(`Brand kit written to brand/: ${count} files (logo ${LOGO_W}×64, wordmark ${FONT_SIZE} units).`);

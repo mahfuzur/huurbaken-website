@@ -1,7 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Huurbaken">
   <title>Huurbaken</title>
-  <rect width="64" height="64" rx="15" fill="#1F5C63"/>
-    <path d="M13 31 32 14.5 51 31" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M20 26.5V50M44 26.5V50M20 39H44" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="32" cy="28.5" r="4.6" fill="#E8A33D"/>
+  <rect width="64" height="64" rx="15" fill="#1F5C63"/><path d="M13 36.5 32 22.5 51 36.5" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 31V53M44 31V53M20 42.5H44" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="11" r="4" fill="#E8A33D"/>
 </svg>

@@ -1,16 +1,14 @@
 ---
-// Inline version of brand/huurbaken-logo.svg: the mark plus a live-text wordmark
-// in the site's display font (the brand files carry the outlined version).
+// Inline version of brand/huurbaken-logo.svg: the mark, drawn from the same
+// geometry as the brand kit (src/brand/mark.mjs), plus a live-text wordmark in
+// the site's display font (the brand files carry the outlined version).
+import { colors, markBody } from '../brand/mark.mjs';
 interface Props { inverse?: boolean }
 const { inverse = false } = Astro.props;
+const body = markBody({ tile: inverse ? null : colors.petrol });
 ---
 <span class:list={['logo', { 'logo--inverse': inverse }]}>
-  <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-    {!inverse && <rect width="64" height="64" rx="15" fill="#1F5C63" />}
-    <path d="M13 31 32 14.5 51 31" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M20 26.5V50M44 26.5V50M20 39H44" fill="none" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-    <circle cx="32" cy="28.5" r="4.6" fill="#E8A33D" />
-  </svg>
+  <svg class="logo__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" set:html={body} />
   <span class="logo__word">huurbaken</span>
 </span>
 
