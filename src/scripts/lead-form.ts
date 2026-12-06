@@ -336,8 +336,10 @@ export function initLeadForm(form: HTMLFormElement) {
           body: JSON.stringify(payload),
           signal: timeoutSignal(SEND_TIMEOUT_MS),
         });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || json.success === false) throw new Error(json.message ?? res.statusText);
+        // Only Web3Forms' own JSON confirmation counts. A 200 with an HTML
+        // body (a captive portal, a proxy error page) is a failure too.
+        const json = await res.json().catch(() => null);
+        if (!res.ok || json?.success !== true) throw new Error(json?.message ?? res.statusText);
       } else {
         await new Promise((r) => setTimeout(r, 600)); // demo mode: nothing is sent
       }
