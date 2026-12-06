@@ -18,6 +18,10 @@ const mailDict = (l: Lang) => {
 const mail = { en: mailDict('en'), page: mailDict(lang), to: d.company.email };
 const ackParts = f.ack.split('{privacy}');
 const networkParts = f.errors.network.split('{phone}');
+const noscript = fmt(f.noscript, {
+  phone: `<a href="tel:${d.company.phoneHref}">${d.company.phone}</a>`,
+  email: `<a href="mailto:${d.company.email}">${d.company.email}</a>`,
+});
 const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
 ---
 <form
@@ -30,6 +34,8 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
   data-msgs={JSON.stringify(msgs)}
   data-mail={JSON.stringify(mail)}
 >
+  <!-- Without JS the two steps cannot work (no action, step 2 hidden): offer phone and email. -->
+  <noscript><p class="lead-form__noscript" set:html={noscript} /></noscript>
   <div class="lead-form__progress" aria-hidden="true"><span data-progress></span></div>
   <p class="lead-form__required">{f.requiredNote}</p>
   <p class="lead-form__step-label" data-step-label data-template={f.stepOf} aria-live="polite">
@@ -493,6 +499,17 @@ const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label
   .lead-form__secure :global(svg) {
     flex: none;
     color: var(--petrol);
+  }
+  .lead-form__noscript {
+    margin: 0 0 1rem;
+    padding: 0.8rem 1rem;
+    border: 1.5px solid var(--amber);
+    border-radius: var(--radius-sm);
+    background: var(--amber-100);
+    font-weight: 600;
+  }
+  .lead-form__noscript :global(a) {
+    color: var(--ink);
   }
   .lead-form__demo {
     margin: 0.75rem 0 0;

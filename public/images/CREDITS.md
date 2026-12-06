@@ -2,7 +2,8 @@
 
 All photos are from [Unsplash](https://unsplash.com) and used under the
 [Unsplash License](https://unsplash.com/license). Each file exists in two sizes
-(`-800.webp`, `-1600.webp`), converted with sharp at quality 78.
+(`-800.webp`, `-1600.webp`), converted with sharp at quality 78. `altbau-corner-wide-800.webp`
+is a 16:10 crop of `altbau-corner` (800 × 500, same settings) for the hero on phones.
 
 | File | Used on | Photo | Photographer |
 | :--- | :--- | :--- | :--- |

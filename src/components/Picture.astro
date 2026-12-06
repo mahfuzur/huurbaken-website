@@ -5,8 +5,16 @@
 import sharp from 'sharp';
 import path from 'node:path';
 import { asset } from '../i18n';
-interface Props { name: string; alt: string; sizes?: string; eager?: boolean; class?: string }
-const { name, alt, sizes = '(min-width: 960px) 50vw, 100vw', eager = false, class: cls } = Astro.props;
+interface Props {
+  name: string;
+  alt: string;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  /** A separate, pre-cropped 800w file for narrow screens, e.g. { name: 'altbau-corner-wide', media: '(max-width: 640px)' }. */
+  narrow?: { name: string; media: string };
+}
+const { name, alt, sizes = '(min-width: 960px) 50vw, 100vw', eager = false, class: cls, narrow } = Astro.props;
 
 type Dims = { width: number; height: number };
 const g = globalThis as typeof globalThis & { __pictureDims?: Map<string, Promise<Dims>> };
@@ -16,7 +24,15 @@ if (!cache.has(name)) {
   cache.set(name, sharp(file).metadata().then((m) => ({ width: m.width ?? 1600, height: m.height ?? 1067 })));
 }
 const { width, height } = await cache.get(name)!;
+const narrowDims = narrow
+  ? await sharp(path.join(process.cwd(), 'public', 'images', `${narrow.name}-800.webp`)).metadata()
+  : null;
+const Wrap = narrow ? 'picture' : Fragment;
 ---
+<Wrap>
+{narrow && narrowDims && (
+  <source media={narrow.media} srcset={asset(`images/${narrow.name}-800.webp`)} width={narrowDims.width} height={narrowDims.height} />
+)}
 <img
   class={cls}
   src={asset(`images/${name}-800.webp`)}
@@ -29,3 +45,4 @@ const { width, height } = await cache.get(name)!;
   fetchpriority={eager ? 'high' : undefined}
   decoding="async"
 />
+</Wrap>

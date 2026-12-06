@@ -38,8 +38,8 @@ so its 16 px and 32 px images carry the rim all the time.
 | :--- | :--- | :--- |
 | Ink | `#0E2A2F` | Body text and headings; background of the footer and dark sections. |
 | Petrol | `#1F5C63` | The logo tile, links, secondary buttons, eyebrow labels, list ticks, the focus ring on light surfaces, browser `theme-color`. |
-| Beacon Amber | `#E8A33D` | The light in the mark, and the site's accent, which it uses often: every primary button ("Ontvang uw bod"), the dot before each eyebrow label, review stars, the lead-form progress bar, the open-FAQ chevron, the rule over key figures; on dark surfaces also headings, icons, link hover and the focus ring. A pale tint (`#FBECD3`) backs callouts and text selection. |
-| Brick | `#B5543B` | Reserve colour. Used once, for the region icons on the About page. |
+| Beacon Amber | `#E8A33D` | The light in the mark, and the site's accent, which it uses often: every primary button ("Ontvang uw bod"), the dot before each eyebrow label, the lead-form progress bar, the open-FAQ chevron, the rule over key figures; on dark surfaces also headings, icons, link hover and the focus ring. A pale tint (`#FBECD3`) backs callouts and text selection. |
+| Brick | `#B5543B` | Reserve colour. Used only for the deductions in the homepage's worked example and the region icons on the About page. |
 | Sand | `#F5EFE4` | Alternate section backgrounds and page headers. |
 | Paper | `#FFFDF8` | Page background; text on dark surfaces; the house in the mark. |
 | Stone | `#5B6B6E` | Secondary text: intro paragraphs, captions, help text. |

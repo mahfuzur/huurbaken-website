@@ -121,7 +121,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG
   ${text(fraunces600, 'Uw huurders blijven.', PAD, 386, 54, colors.amber)}
   ${text(fraunces400i, 'Sell your rented property. Your tenants stay.', PAD, 450, 30, colors.sand, ' fill-opacity="0.82"')}
   <rect x="${PAD}" y="520" width="${OG_W - PAD * 2}" height="1" fill="${colors.paper}" fill-opacity="0.16"/>
-  ${text(fraunces400, 'Düsseldorf  ·  Deutschland & Nederland', PAD, 566, 24, colors.paper, ' fill-opacity="0.7"')}
+  ${text(fraunces400, 'Düsseldorf  ·  Duitsland & Nederland', PAD, 566, 24, colors.paper, ' fill-opacity="0.7"')}
 </svg>`;
 
 // ── Write

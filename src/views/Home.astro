@@ -26,7 +26,11 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
       <QuickForm lang={lang} />
     </div>
     <div class="hero__media">
-      <Picture name="altbau-corner" alt={h.heroImageAlt} eager class="hero__img" sizes="(min-width: 961px) 42vw, 100vw" />
+      {/* Phones (≤ 640 px) get a pre-cropped 16:10 file (800 × 500, 36 KB): the
+          photo is the LCP element there, and the full portrait file was 66 KB
+          at 800w or 221 KB at 1600w. */}
+      <Picture name="altbau-corner" alt={h.heroImageAlt} eager class="hero__img" sizes="(min-width: 961px) 42vw, 100vw"
+        narrow={{ name: 'altbau-corner-wide', media: '(max-width: 640px)' }} />
     </div>
   </div>
 </section>
@@ -139,7 +143,8 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
 <section class="section section--ink buy">
   <div class="container buy__grid">
     <div class="buy__media">
-      <Picture name="brick-street" alt={h.buyImageAlt} class="buy__img" sizes="(min-width: 961px) 45vw, 100vw" />
+      {/* Phones get the 800w file at any density (the "266px" slot makes browsers pick it at 3×). */}
+      <Picture name="brick-street" alt={h.buyImageAlt} class="buy__img" sizes="(min-width: 961px) 45vw, (min-width: 641px) 100vw, 266px" />
       <Picture name="brick-house" alt={h.buyImage2Alt} class="buy__img2" sizes="(min-width: 961px) 22vw, 1px" />
     </div>
     <div class="buy__copy">
@@ -585,9 +590,17 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
     .section {
       padding-block: 3rem;
     }
+    /* Phones: the photo opens the page, above the headline, as a shorter
+       arched crop. Below the form it would sit off screen. */
+    .hero__media {
+      order: -1;
+    }
+    .hero__media :global(picture) {
+      display: block;
+    }
     .hero__media :global(.hero__img) {
-      aspect-ratio: 5 / 2;
-      border-radius: 100px 100px var(--radius) var(--radius);
+      aspect-ratio: 16 / 10;
+      border-radius: 120px 120px var(--radius) var(--radius);
     }
     .dates__item {
       grid-template-columns: 4.6rem minmax(0, 1fr);
@@ -599,8 +612,9 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
     .example__facts {
       display: none;
     }
-    .buy__media {
-      display: none;
+    .buy__media :global(.buy__img) {
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius);
     }
     .buy__list div {
       grid-template-columns: minmax(0, 1fr);
@@ -661,12 +675,6 @@ const timelineIso = ['2026-03-02', '2026-03-05', '2026-03-09', '2026-03-11', '20
     }
     .receipt__payout td {
       font-size: 1.3rem;
-    }
-  }
-  /* On small phones the hero photo would be a thin strip below the form; the quick form leads instead. */
-  @media (max-width: 480px) {
-    .hero__media {
-      display: none;
     }
   }
   @media (max-width: 400px) {

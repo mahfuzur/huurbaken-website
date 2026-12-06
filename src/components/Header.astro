@@ -90,11 +90,16 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
     toggle.setAttribute('aria-expanded', String(open));
     if (label) label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
     behind().forEach((el) => (el.inert = open));
-    document.body.style.overflow = open ? 'hidden' : '';
+    // Lock scrolling on <html>, not <body>: with Lenis running, <html> gets
+    // overflow: clip, and a body with overflow: hidden would then become its
+    // own scroll container, so the sticky header would scroll out of view.
+    document.documentElement.style.overflow = open ? 'hidden' : '';
     if (open) window.lenis?.stop();
     else window.lenis?.start();
-    if (open) nav?.querySelector<HTMLElement>('a')?.focus();
-    else if (restoreFocus) toggle.focus();
+    // preventScroll: the header is sticky, so a plain focus() would scroll the
+    // page to bring the focused element "into view" and lose the reader's place.
+    if (open) nav?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    else if (restoreFocus) toggle.focus({ preventScroll: true });
   };
 
   toggle?.addEventListener('click', () => setOpen(!isOpen(), { restoreFocus: true }));
@@ -111,7 +116,7 @@ const names: Record<Lang, string> = { nl: 'Nederlands', en: 'English' };
       e.preventDefault();
       const i = items.indexOf(document.activeElement as HTMLElement);
       const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i + 1) % items.length;
-      items[next].focus();
+      items[next].focus({ preventScroll: true });
     }
   });
   desktop.addEventListener('change', (e) => e.matches && setOpen(false));

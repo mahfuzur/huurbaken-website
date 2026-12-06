@@ -1,5 +1,8 @@
 ---
-// Hero quick-start: a plain GET form to the sell page, which prefills from the query.
+// Hero quick-start: a plain GET form to the sell page, which prefills from the
+// query. Nothing is preselected, and empty fields are left out of the URL, so
+// the sell form prefills only what the visitor actually chose. Without JS the
+// form still submits (with empty parameters, which the sell form ignores).
 import Icon from './Icon.astro';
 import Select from './Select';
 import { t, href, type Lang } from '../i18n';
@@ -7,17 +10,28 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const f = t(lang).form;
 ---
-<form class="quick" method="get" action={href(lang, 'sell')}>
+<form class="quick" method="get" action={href(lang, 'sell')} data-quick-form>
   <p class="quick__title">{f.quickTitle}</p>
   <div class="quick__row">
     <label class="visually-hidden" for="q-type" id="q-type-lbl">{f.type}</label>
-    <Select client:load id="q-type" name="type" labelledBy="q-type-lbl" size="lg" defaultValue="house" options={Object.entries(f.types).map(([value, label]) => ({ value, label }))} />
+    <Select client:load id="q-type" name="type" labelledBy="q-type-lbl" size="lg" placeholder={f.type} options={Object.entries(f.types).map(([value, label]) => ({ value, label }))} />
     <label class="visually-hidden" for="q-postcode">{f.postcode}</label>
     <input id="q-postcode" name="postcode" type="text" placeholder={f.postcode} autocomplete="postal-code" maxlength="10" />
     <button class="btn" type="submit">{f.quickCta}<Icon name="arrow" /></button>
   </div>
   <p class="quick__note">{f.quickNote}</p>
 </form>
+
+<script>
+  // Leave empty fields out of the URL: nothing chosen gives a clean /sell/.
+  document.querySelector<HTMLFormElement>('[data-quick-form]')?.addEventListener('submit', (e) => {
+    const form = e.currentTarget as HTMLFormElement;
+    const query = new URLSearchParams();
+    for (const [k, v] of new FormData(form)) if (typeof v === 'string' && v.trim()) query.append(k, v.trim());
+    e.preventDefault();
+    location.assign(form.action + (query.size ? `?${query}` : ''));
+  });
+</script>
 
 <style>
   .quick {
@@ -56,6 +70,13 @@ const f = t(lang).form;
   .quick .btn {
     grid-column: 1 / -1;
     border-radius: 12px;
+  }
+  /* Phones: one field per row. Side by side, the postcode placeholder was
+     clipped and most property types wrapped inside the select. */
+  @media (max-width: 480px) {
+    .quick__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .quick__note {
     margin: 0.7rem 0 0 0.25rem;
