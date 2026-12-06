@@ -13,9 +13,11 @@ const body = markBody({ tile: inverse ? null : colors.petrol });
 </span>
 
 <style>
+  /* Bottom-aligned so the word's baseline lands on the foot of the walls,
+     as in the brand files (padding-bottom sets the baseline offset). */
   .logo {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 0.6rem;
     color: var(--ink);
   }
