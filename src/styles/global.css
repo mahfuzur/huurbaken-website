@@ -124,6 +124,12 @@ h4,
   -webkit-hyphens: auto;
   hyphenate-limit-chars: 10 4 4;
 }
+/* An email address or phone number must never gain a hyphen. */
+a[href^='mailto:'],
+a[href^='tel:'] {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
 
 img {
   display: block;
